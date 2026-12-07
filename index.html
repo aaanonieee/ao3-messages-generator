@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Tạo đoạn chat từ văn bản cho AO3 · v8</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700&family=Roboto:wght@400;600;700&display=swap" rel="stylesheet">
+<style id="cg-style"></style>
+<style>
+:root{--paper:#F3F0E9;--card:#FFFDF8;--ink:#1B1B22;--muted:#6B6A70;--line:#DCD7CB;--accent:#2F6F5E}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:"Be Vietnam Pro",system-ui,sans-serif;font-size:15px;line-height:1.5}
+header{max-width:1100px;margin:0 auto;padding:26px 20px 4px}
+h1{font-size:24px;margin:0 0 4px;font-weight:700}
+header p{margin:0;color:var(--muted)}
+main{max-width:1100px;margin:0 auto;padding:14px 20px 60px;display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:start}
+@media(max-width:820px){main{grid-template-columns:1fr}}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:18px}
+.panel h2{font-size:15px;margin:0 0 10px;font-weight:600}
+.sticky{position:sticky;top:12px}
+select,input{font:inherit;padding:7px 9px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink)}
+input[type=color]{padding:2px;height:34px;width:42px}
+button,.btn{font:inherit;cursor:pointer;border-radius:9px;border:1px solid var(--line);background:#fff;color:var(--ink);padding:8px 13px;text-decoration:none;display:inline-block}
+button:hover,.btn:hover{border-color:var(--ink)}
+button.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+button.small{padding:4px 9px;font-size:13px}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.src,.sheet{width:100%;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;line-height:1.55;padding:12px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);resize:vertical}
+.src{min-height:320px}
+.sheet{min-height:90px;margin-top:8px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:10px}
+.hint{font-size:12px;color:var(--muted);margin:6px 0 0}
+.name{padding:9px 0;border-bottom:1px solid var(--line)}
+.name:last-child{border-bottom:0}
+.nrow{display:flex;gap:6px;align-items:center}
+.nrow strong{flex:1;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.opt{display:grid;grid-template-columns:110px 1fr;gap:8px;align-items:center;margin-top:8px;font-size:14px}
+.ref{font-size:13px;color:var(--muted);margin-top:12px}
+.ref summary{cursor:pointer;color:var(--ink);font-weight:600}
+.ref-grid{display:grid;grid-template-columns:minmax(150px,auto) 1fr;gap:8px 12px;margin-top:10px;align-items:baseline}
+.ref-grid code{background:#EFEBE2;padding:2px 6px;border-radius:5px;font-size:12px;color:var(--ink);white-space:nowrap}
+.ref-grid span{color:var(--muted)}
+.phone{background:#EDEBE6;border-radius:18px;padding:10px;max-height:680px;overflow-y:auto}
+.empty{color:var(--muted);font-size:14px;margin:6px 0}
+.out{display:flex;justify-content:space-between;align-items:center;margin:14px 0 6px;gap:8px}
+.out span{font-weight:600;font-size:14px}
+.code{width:100%;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;min-height:120px;background:#1B1B22;color:#E9E6DD;border:0;border-radius:10px;padding:10px}
+.howto{font-size:13px;color:var(--muted);margin:12px 0 0;padding-left:18px}
+.howto li{margin-bottom:4px}
+</style>
+</head>
+<body>
+<header>
+  <h1>Tạo đoạn chat từ văn bản</h1>
+  <p>Viết fic như bình thường, thêm thẻ trước mỗi lời thoại. Công cụ tự dựng đoạn chat.</p>
+</header>
+
+<main>
+  <section>
+    <div class="panel">
+      <h2>1. Tạo nhanh bằng Google Sheet</h2>
+      <p class="hint" style="margin:0 0 8px">Mở một bảng mới, cột A ghi tên người nói hoặc thẻ (ví dụ <code>Lan</code>, <code>time</code>, <code>sent</code>), cột B ghi nội dung. Chọn hai cột, copy, rồi dán vào ô dưới. Công cụ sẽ tự tạo thẻ.</p>
+      <a class="btn" href="https://docs.google.com/spreadsheets/create" target="_blank" rel="noopener">Tạo Google Sheet mới</a>
+      <textarea id="sheetin" class="sheet" spellcheck="false" placeholder="Dán hai cột từ Google Sheet vào đây"></textarea>
+      <div class="row"><button id="sheetgo">Chuyển thành thẻ và thêm vào văn bản</button></div>
+      <p class="hint">Nội dung nhiều dòng trong một ô sẽ bị tách. Hãy ghép thành một dòng trong sheet.</p>
+    </div>
+
+    <div class="panel">
+      <h2>2. Dán văn bản fic</h2>
+      <textarea id="src" class="src" spellcheck="false" placeholder="Dán fic vào đây. Ví dụ:&#10;&#10;[title]: Nhóm bạn cấp 3&#10;[neko]: aloooooooo"></textarea>
+      <div class="row">
+        <button id="sample">Dùng mẫu</button>
+        <button id="clear">Xóa</button>
+        <span class="hint" id="stats"></span>
+      </div>
+      <details class="ref">
+        <summary>Cú pháp</summary>
+        <div class="ref-grid">
+          <code>[title]: tên</code><span>tên đoạn chat hoặc tên nhóm</span>
+          <code>[avatar]: link</code><span>ảnh đại diện cạnh tiêu đề (ghi đè ô ở mục 4)</span>
+          <code>[name]: lời thoại</code><span>tạo một bong bóng. Dòng tiếp theo không có thẻ sẽ nối vào bong bóng đó. Tên chỉ hiện ở lần nói đầu tiên của chuỗi</span>
+          <code>[limg]: link</code><span>ảnh bên trái</span>
+          <code>[rimg]: link</code><span>ảnh bên phải. Ảnh cùng phía liên tiếp được gộp lại, tối đa 4 ảnh mỗi cụm</span>
+          <code>[reaction]: ❤️</code><span>gắn emoji vào tin nhắn hoặc ảnh gần nhất phía trên</span>
+          <code>[link]: url | tiêu đề | thumbnail</code><span>thẻ link. Phần thumbnail không bắt buộc</span>
+          <code>[poll]: câu hỏi</code><span>bình chọn, theo sau là các dòng <code>[option]: lựa chọn | số phiếu</code></span>
+          <code>[time]: Hôm nay 21:40</code><span>mốc thời gian ở giữa</span>
+          <code>[typing]: name</code><span>hiện "name đang soạn tin trả lời..." ở giữa</span>
+          <code>[seen]: name</code><span>hiện "tin nhắn đã được xem bởi name." ở giữa</span>
+          <code>[sent]:</code><span>hiện "Đã gửi", căn theo bóng gần nhất phía trên</span>
+          <code>[delivered]:</code><span>hiện "Đã nhận", căn theo bóng gần nhất phía trên</span>
+          <code>&lt;b&gt;đậm&lt;/b&gt;</code><span>chữ đậm</span>
+          <code>&lt;i&gt;nghiêng&lt;/i&gt;</code><span>chữ nghiêng</span>
+          <code>&lt;u&gt;gạch chân&lt;/u&gt;</code><span>chữ gạch chân</span>
+          <code>&lt;s&gt;gạch ngang&lt;/s&gt;</code><span>chữ gạch ngang</span>
+          <code>&lt;big&gt;to&lt;/big&gt;</code><span>chữ to hơn một chút</span>
+          <code>&lt;small&gt;nhỏ&lt;/small&gt;</code><span>chữ nhỏ hơn một chút</span>
+          <code>&lt;span style="font-size:20px"&gt;…&lt;/span&gt;</code><span>chỉnh cỡ chữ theo ý bạn</span>
+        </div>
+        <p>Dòng không có thẻ và không nằm sau bong bóng sẽ thành đoạn văn kể chuyện. Nhớ đóng đủ các thẻ HTML.</p>
+      </details>
+    </div>
+
+    <div class="panel">
+      <h2>3. Nhân vật</h2>
+      <div id="chars"></div>
+      <p class="hint">Bên Phải là bạn. Link avatar trực tiếp (tùy chọn) sẽ hiện ảnh đại diện cạnh tên.</p>
+      <p class="hint"><strong>Nhớ dùng direct link</strong> dạng đuôi .jpg, .jpeg, .png hoặc .gif.</p>
+    </div>
+
+    <div class="panel">
+      <h2>4. Tùy chỉnh chung</h2>
+      <div class="opt"><label for="font">Font chữ</label>
+        <select id="font">
+          <option value="def">Mặc định hệ thống</option>
+          <option value="vbp">Be Vietnam Pro</option>
+          <option value="roboto">Roboto</option>
+          <option value="georgia">Georgia (có chân)</option>
+          <option value="mono">Courier New</option>
+        </select></div>
+      <div class="opt"><label for="fontc">Font khác</label>
+        <input id="fontc" placeholder="Tên font, ví dụ: Merriweather"></div>
+      <div class="opt"><label for="bg">Ảnh nền</label>
+        <input id="bg" placeholder="Link ảnh nền trực tiếp (tùy chọn)"></div>
+      <div class="opt"><label for="havatar">Avatar tiêu đề</label>
+        <input id="havatar" placeholder="Link avatar trực tiếp (tùy chọn)"></div>
+      <div class="opt"><label for="thumbs">Thumbnail link</label>
+        <label style="display:flex;gap:6px;align-items:center"><input id="thumbs" type="checkbox" checked style="width:auto"> Hiện thumbnail nếu có</label></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="panel sticky">
+      <h2>5. Xem trước</h2>
+      <div class="phone"><div id="preview"></div></div>
+    </div>
+
+    <div class="panel">
+      <h2>6. Lấy code</h2>
+      <div class="out"><span>HTML (dán vào nội dung bài)</span><button class="small primary" id="copy-html">Copy HTML</button></div>
+      <textarea class="code" id="out-html" readonly></textarea>
+      <div class="out"><span>CSS (dán vào Work Skin)</span><button class="small primary" id="copy-css">Copy CSS</button></div>
+      <textarea class="code" id="out-css" readonly></textarea>
+      <ol class="howto">
+        <li>Trong AO3, vào Dashboard, chọn Skins, rồi Create Work Skin. Dán CSS và lưu.</li>
+        <li>Khi đăng bài, chọn skin vừa tạo ở mục Work skin. Dán HTML vào phần nội dung.</li>
+        <li>AO3 có thể đổi quy tắc về CSS và HTML. Hãy lưu nháp và kiểm tra trước khi đăng.</li>
+      </ol>
+    </div>
+  </section>
+</main>
+
+<script>
+const SAMPLE = `[title]: Nhóm bạn cấp 3
+[avatar]: https://i.imgur.com/xxxxxxx.jpg
+[time]: Tối thứ Sáu, 21:40
+[neko]: aloooooooo
+[st]: <b>nghe rồiiiiiiii</b>
+[st]: co chuyen j
+[reaction]: ❤️
+[rimg]: https://i.imgur.com/xxxxxxx.jpg
+[sent]:
+[neko]: tớ có chuyện muốn nói
+[typing]: st
+[st]: <i>ừ, nói đi</i>
+[link]: https://drive.google.com/file/d/xxx | Chiếm lấy ánh trăng.pdf | https://i.imgur.com/xxxxxxx.jpg
+[poll]: Tối nay xem phim gì?
+[option]: Phim kinh dị | 3
+[option]: Phim hài | 1
+[delivered]:
+[seen]: neko`;
+
+const PAL = ['#0A84FF','#E9E9EB','#34C759','#FF9F0A','#BF5AF2','#FF375F','#64D2FF','#FFD60A'];
+const FONTS = {
+  def: '-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif',
+  vbp: '"Be Vietnam Pro",sans-serif',
+  roboto: 'Roboto,Arial,sans-serif',
+  georgia: 'Georgia,"Times New Roman",serif',
+  mono: '"Courier New",Courier,monospace'
+};
+const SHEET_TAGS = ['title','avatar','time','limg','rimg','reaction','typing','seen','sent','delivered','link','poll','option'];
+let cfg = {};
+let parsed = { blocks: [], names: [], title: '', avatar: '' };
+const opt = { font: 'def', fontCustom: '', bg: '', havatar: '', thumbs: true };
+
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const lum = h => { const n = parseInt(h.slice(1), 16); return ((n>>16)&255)*.299 + ((n>>8)&255)*.587 + (n&255)*.114; };
+const textOn = h => lum(h) > 160 ? '#111111' : '#FFFFFF';
+const nameOn = h => lum(h) > 200 ? '#555555' : h;
+const cssUrl = u => u.replace(/["\\]/g, '');
+const host = u => { try { return new URL(u).hostname.replace(/^www\./, ''); } catch (e) { return u; } };
+
+function parse(src) {
+  const blocks = [], names = [];
+  let title = '', avatar = '', last = null, lastMsg = null, lastPoll = null;
+  const addName = n => { if (!names.includes(n)) names.push(n); };
+  for (const raw of src.split('\n')) {
+    const line = raw.trim();
+    if (!line) { last = null; continue; }
+    const m = line.match(/^\[([^\]]+)\]:\s*(.*)$/);
+    if (m) {
+      const tag = m[1].trim(), rest = m[2].trim(), key = tag.toLowerCase();
+      const parts = rest.split('|').map(s => s.trim());
+      last = null;
+      switch (key) {
+        case 'title': title = rest; break;
+        case 'avatar': avatar = rest; break;
+        case 'time': if (rest) blocks.push({ k:'time', t:rest }); break;
+        case 'limg': case 'rimg':
+          if (rest) { lastMsg = { k:'img', side: key === 'limg' ? 'l' : 'r', src: rest, reacts: [] }; blocks.push(lastMsg); }
+          break;
+        case 'reaction': if (lastMsg && rest) lastMsg.reacts.push(rest); break;
+        case 'typing': if (rest) { addName(rest); blocks.push({ k:'center', t:`${rest} đang soạn tin trả lời...` }); } break;
+        case 'seen': if (rest) blocks.push({ k:'center', t:`tin nhắn đã được xem bởi ${rest}.` }); break;
+        case 'sent': blocks.push({ k:'status', t:'Đã gửi' }); break;
+        case 'delivered': blocks.push({ k:'status', t:'Đã nhận' }); break;
+        case 'link': if (parts[0]) blocks.push({ k:'link', url: parts[0], title: parts[1] || parts[0], thumb: parts[2] || '' }); break;
+        case 'poll': lastPoll = { k:'poll', q: rest, opts: [] }; blocks.push(lastPoll); break;
+        case 'option': if (lastPoll && parts[0]) lastPoll.opts.push({ t: parts[0], v: parseInt(parts[1]) || 0 }); break;
+        default:
+          addName(tag);
+          last = { k:'bub', n: tag, lines: rest ? [rest] : [], reacts: [] };
+          blocks.push(last); lastMsg = last;
+      }
+    } else {
+      if (last) last.lines.push(line);
+      else { last = { k:'narr', lines:[line] }; blocks.push(last); }
+    }
+  }
+  return { blocks, names, title, avatar };
+}
+
+function sync() {
+  parsed = parse($('#src').value);
+  parsed.names.forEach((n, i) => {
+    if (!cfg[n]) cfg[n] = { color: PAL[i % PAL.length], color2: '#BF5AF2', grad: false, side: i === 1 ? 'r' : 'l', avatar: '' };
+  });
+  const bubbles = parsed.blocks.filter(b => b.k === 'bub' && b.lines.length).length;
+  const imgs = parsed.blocks.filter(b => b.k === 'img').length;
+  $('#stats').textContent = `${parsed.names.length} nhân vật · ${bubbles} lời thoại · ${imgs} ảnh`;
+  renderChars();
+  render();
+}
+
+function fontStack() {
+  if (opt.fontCustom.trim()) return `"${opt.fontCustom.trim().replace(/"/g, '')}",sans-serif`;
+  return FONTS[opt.font];
+}
+
+function css() {
+  const bg = opt.bg.trim() ? `#FFFFFF url("${cssUrl(opt.bg.trim())}") center/cover no-repeat` : '#FFFFFF';
+  let s = `.cg-chat{font-family:${fontStack()};font-size:15px;line-height:1.4;max-width:420px;margin:0 auto;padding:12px;box-sizing:border-box;background:${bg};border-radius:14px}
+.cg-head{display:flex;align-items:center;gap:10px;padding:4px 4px 10px;margin-bottom:8px;border-bottom:1px solid rgba(0,0,0,.08)}
+.cg-hav{width:40px;height:40px;border-radius:50%;object-fit:cover;flex:0 0 40px}
+.cg-head strong{font-size:16px;font-weight:600;color:#1C1C1E}
+.cg-row{display:flex;align-items:flex-end;margin:3px 0}
+.cg-row.cg-r{justify-content:flex-end}
+.cg-row.cg-l{justify-content:flex-start}
+.cg-col{position:relative;display:flex;flex-direction:column;max-width:75%;min-width:0}
+.cg-col.cg-hasr{margin-bottom:12px}
+.cg-r .cg-col{align-items:flex-end}
+.cg-nm{font-size:12px;font-weight:600;margin:8px 12px 2px}
+.cg-bub{padding:8px 13px;border-radius:20px;overflow-wrap:anywhere;word-wrap:break-word}
+.cg-r .cg-bub{padding:5px 12px;border-bottom-right-radius:4px}
+.cg-l .cg-bub{border-bottom-left-radius:4px}
+.cg-av{width:30px;height:30px;border-radius:50%;object-fit:cover;flex:0 0 30px;margin:0 6px 2px 0}
+.cg-r .cg-av{margin:0 0 2px 6px}
+.cg-avp{width:30px;flex:0 0 30px;margin:0 6px 2px 0}
+.cg-r .cg-avp{margin:0 0 2px 6px}
+.cg-reacts{position:absolute;right:6px;bottom:-2px;display:flex;gap:2px}
+.cg-reacts span{font-size:10.4px;line-height:1}
+.cg-img{max-width:240px;width:100%;border-radius:20px;display:block;margin:4px 0}
+.cg-grid{display:grid;grid-template-columns:1fr 1fr;gap:2px;width:240px;max-width:100%;border-radius:20px;overflow:hidden;margin:4px 0}
+.cg-grid img{width:100%;height:100%;aspect-ratio:1;object-fit:cover;display:block}
+.cg-g3 img:first-child{grid-column:1 / 3;aspect-ratio:2 / 1}
+.cg-link{display:block;width:260px;max-width:100%;background:#F2F2F7;color:#1C1C1E;border-radius:16px;overflow:hidden;text-decoration:none;margin:4px 0}
+.cg-lthumb{width:100%;aspect-ratio:16 / 9;object-fit:cover;display:block}
+.cg-ltext{padding:8px 12px}
+.cg-ltext strong{display:block;font-weight:600;font-size:14px}
+.cg-ltext span{color:#8E8E93;font-size:12px}
+.cg-poll{background:#FFFFFF;border:1px solid #E5E5EA;border-radius:16px;padding:10px 12px;width:260px;max-width:100%;margin:4px 0}
+.cg-pq{font-weight:600;margin-bottom:6px}
+.cg-po{position:relative;display:flex;justify-content:space-between;padding:6px 8px;border-radius:10px;overflow:hidden;background:#F2F2F7;margin:4px 0;font-size:14px}
+.cg-pbar{position:absolute;left:0;top:0;bottom:0;background:#D1E3FF}
+.cg-po span{position:relative}
+.cg-time{text-align:center;color:#8E8E93;font-size:12px;margin:14px 0 8px}
+.cg-center{text-align:center;color:#8E8E93;font-size:13px;font-style:italic;margin:8px 0}
+.cg-status{font-size:12px;color:#8E8E93;margin:2px 4px 6px}
+.cg-status.cg-r{text-align:right}
+.cg-status.cg-l{text-align:left;margin-left:40px}
+.cg-p{margin:10px 0;color:#333333;line-height:1.6}`;
+  parsed.names.forEach((n, i) => {
+    const c = cfg[n];
+    const bgv = c.grad ? `linear-gradient(135deg,${c.color},${c.color2})` : c.color;
+    s += `\n.cg-c${i}{background:${bgv};color:${textOn(c.color)}}\n.cg-n${i}{color:${nameOn(c.color)}}`;
+  });
+  return s;
+}
+
+const rx = list => list.length ? `<div class="cg-reacts">${list.map(r => `<span>${esc(r)}</span>`).join('')}</div>` : '';
+
+function imgCluster(run) {
+  const side = run[0].side, reacts = run.flatMap(i => i.reacts), n = run.length;
+  const body = n === 1
+    ? `<img class="cg-img" src="${esc(run[0].src)}" alt="">`
+    : `<div class="cg-grid cg-g${n}">${run.map(i => `<img src="${esc(i.src)}" alt="">`).join('')}</div>`;
+  return `<div class="cg-row cg-${side}"><div class="cg-col${reacts.length ? ' cg-hasr' : ''}">${body}${rx(reacts)}</div></div>\n`;
+}
+
+function html() {
+  const idx = n => parsed.names.indexOf(n);
+  const title = parsed.title || (parsed.names.find(n => cfg[n].side === 'l') || '');
+  const avSrc = parsed.avatar || opt.havatar.trim();
+  let out = '<div class="cg-chat">\n';
+  if (title || avSrc) {
+    const av = avSrc ? `<img class="cg-hav" src="${esc(avSrc)}" alt="">` : '';
+    out += `<div class="cg-head">${av}<strong>${esc(title)}</strong></div>\n`;
+  }
+  let prev = null, lastSide = 'r';
+  const B = parsed.blocks;
+  for (let x = 0; x < B.length; x++) {
+    const b = B[x];
+    if (b.k === 'img') {
+      const run = [b];
+      let y = x + 1;
+      while (y < B.length && B[y].k === 'img' && B[y].side === b.side && run.length < 4) run.push(B[y++]);
+      x = y - 1;
+      out += imgCluster(run);
+      lastSide = b.side; prev = null;
+    }
+    else if (b.k === 'time') { out += `<div class="cg-time">${esc(b.t)}</div>\n`; prev = null; }
+    else if (b.k === 'center') { out += `<div class="cg-center">${esc(b.t)}</div>\n`; prev = null; }
+    else if (b.k === 'status') { out += `<div class="cg-status cg-${lastSide}">${esc(b.t)}</div>\n`; prev = null; }
+    else if (b.k === 'link') {
+      const thumb = opt.thumbs && b.thumb ? `<img class="cg-lthumb" src="${esc(b.thumb)}" alt="">` : '';
+      out += `<div class="cg-row cg-${lastSide}"><a class="cg-link" href="${esc(b.url)}" target="_blank" rel="noopener">${thumb}<div class="cg-ltext"><strong>${esc(b.title)}</strong><span>${esc(host(b.url))}</span></div></a></div>\n`;
+      prev = null;
+    }
+    else if (b.k === 'poll') {
+      const total = b.opts.reduce((s, o) => s + o.v, 0);
+      const rows = b.opts.map(o => {
+        const p = total ? Math.round(o.v / total * 100) : 0;
+        return `<div class="cg-po"><div class="cg-pbar" style="width:${p}%"></div><span>${esc(o.t)}</span>${o.v ? `<span>${o.v}</span>` : ''}</div>`;
+      }).join('');
+      out += `<div class="cg-row cg-l"><div class="cg-poll"><div class="cg-pq">${esc(b.q)}</div>${rows}</div></div>\n`;
+      lastSide = 'l'; prev = null;
+    }
+    else if (b.k === 'narr') { out += `<p class="cg-p">${b.lines.join('<br>')}</p>\n`; prev = null; }
+    else if (b.k === 'bub' && b.lines.length) {
+      const i = idx(b.n), c = cfg[b.n];
+      const first = prev !== b.n;
+      prev = b.n; lastSide = c.side;
+      let av = '';
+      if (c.avatar) av = first ? `<img class="cg-av" src="${esc(c.avatar)}" alt="">` : '<span class="cg-avp"></span>';
+      const nm = first ? `<div class="cg-nm cg-n${i}">${esc(b.n)}</div>` : '';
+      out += `<div class="cg-row cg-${c.side}">${c.side === 'l' ? av : ''}<div class="cg-col${b.reacts.length ? ' cg-hasr' : ''}">${nm}<div class="cg-bub cg-c${i}">${b.lines.join('<br>')}</div>${rx(b.reacts)}</div>${c.side === 'r' ? av : ''}</div>\n`;
+    }
+  }
+  return out + '</div>';
+}
+
+function render() {
+  const h = html(), c = css();
+  $('#cg-style').textContent = c;
+  $('#preview').innerHTML = parsed.blocks.length ? h : '<p class="empty">Dán văn bản fic vào ô bên trái để xem trước.</p>';
+  $('#out-html').value = h;
+  $('#out-css').value = c;
+}
+
+function renderChars() {
+  if (!parsed.names.length) { $('#chars').innerHTML = '<p class="empty">Chưa có nhân vật nào.</p>'; return; }
+  $('#chars').innerHTML = parsed.names.map((n, i) => {
+    const c = cfg[n];
+    return `<div class="name" data-i="${i}">
+      <div class="nrow">
+        <strong>${esc(n)}</strong>
+        <input type="color" data-k="color" value="${c.color}" title="Màu bong bóng">
+        <input type="color" data-k="color2" value="${c.color2}" title="Màu thứ hai (gradient)" ${c.grad ? '' : 'disabled'} style="${c.grad ? '' : 'opacity:.4'}">
+        <select data-k="side">
+          <option value="l" ${c.side === 'l' ? 'selected' : ''}>Trái</option>
+          <option value="r" ${c.side === 'r' ? 'selected' : ''}>Phải</option>
+        </select>
+      </div>
+      <div class="nrow" style="margin-top:6px">
+        <input data-k="avatar" value="${esc(c.avatar)}" placeholder="Link avatar trực tiếp (tùy chọn)" style="flex:1">
+        <label style="font-size:13px;white-space:nowrap;display:flex;gap:4px;align-items:center"><input type="checkbox" data-k="grad" ${c.grad ? 'checked' : ''} style="width:auto"> Gradient</label>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+$('#chars').addEventListener('input', e => {
+  const row = e.target.closest('.name'); if (!row) return;
+  const c = cfg[parsed.names[+row.dataset.i]], k = e.target.dataset.k;
+  if (k === 'color') c.color = e.target.value;
+  if (k === 'color2') c.color2 = e.target.value;
+  if (k === 'avatar') c.avatar = e.target.value.trim();
+  render();
+});
+$('#chars').addEventListener('change', e => {
+  const row = e.target.closest('.name'); if (!row) return;
+  const c = cfg[parsed.names[+row.dataset.i]], k = e.target.dataset.k;
+  if (k === 'side') c.side = e.target.value;
+  if (k === 'grad') { c.grad = e.target.checked; renderChars(); }
+  render();
+});
+
+$('#font').addEventListener('change', e => { opt.font = e.target.value; render(); });
+$('#fontc').addEventListener('input', e => { opt.fontCustom = e.target.value; render(); });
+$('#bg').addEventListener('input', e => { opt.bg = e.target.value; render(); });
+$('#havatar').addEventListener('input', e => { opt.havatar = e.target.value; render(); });
+$('#thumbs').addEventListener('change', e => { opt.thumbs = e.target.checked; render(); });
+
+$('#src').addEventListener('input', sync);
+$('#sample').onclick = () => { $('#src').value = SAMPLE; sync(); };
+$('#clear').onclick = () => { $('#src').value = ''; sync(); };
+
+$('#sheetgo').onclick = () => {
+  const rows = $('#sheetin').value.split('\n').filter(r => r.trim());
+  const tags = rows.map(r => {
+    const [a = '', b = ''] = r.split('\t');
+    const A = a.trim(), B2 = b.trim();
+    if (!A) return '';
+    const tag = SHEET_TAGS.includes(A.toLowerCase()) ? A.toLowerCase() : A;
+    return B2 ? `[${tag}]: ${B2}` : `[${tag}]:`;
+  }).filter(Boolean).join('\n');
+  const ta = $('#src');
+  ta.value = ta.value.trim() ? ta.value.trimEnd() + '\n' + tags : tags;
+  $('#sheetin').value = '';
+  sync();
+};
+
+function flash(btn, label) {
+  const old = btn.textContent; btn.textContent = label;
+  setTimeout(() => btn.textContent = old, 1400);
+}
+async function copyText(text, btn) {
+  try { await navigator.clipboard.writeText(text); }
+  catch (e) {
+    const ta = document.createElement('textarea');
+    ta.value = text; document.body.appendChild(ta); ta.select();
+    document.execCommand('copy'); ta.remove();
+  }
+  flash(btn, 'Đã copy');
+}
+$('#copy-html').onclick = e => copyText($('#out-html').value, e.target);
+$('#copy-css').onclick = e => copyText($('#out-css').value, e.target);
+
+sync();
+</script>
+</body>
+</html>
