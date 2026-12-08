@@ -12,6 +12,21 @@
 .tile{width:40px;height:40px;padding:6px;border:1px solid var(--line);border-radius:10px;background:#fff;cursor:pointer}
 .tile.on{border:2px solid var(--accent)}
 .tile img{width:100%;height:100%;object-fit:contain}
+  .icon-modal{display:none;position:fixed;inset:0;z-index:9999;background:rgba(20,20,24,.48);padding:16px;align-items:center;justify-content:center}
+  .icon-modal.open{display:flex}
+  .icon-dialog{width:min(720px,100%);max-height:min(82vh,720px);overflow:auto;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;box-shadow:0 18px 60px rgba(0,0,0,.22)}
+  .icon-dialog-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:8px}
+  .icon-dialog-head strong{font-size:16px}
+  .icon-dialog-head button{font-size:22px;line-height:1;padding:4px 10px}
+  .lib{display:grid;gap:14px;margin:12px 0 0}
+  .lrow{display:grid;grid-template-columns:76px 1fr;gap:8px;align-items:start}
+  .lrow>span{width:auto;font-size:13px;color:var(--muted);padding-top:5px}
+  .icon-options{display:flex;flex-wrap:wrap;gap:6px}
+  .icon-choice{display:flex;align-items:center;gap:5px;min-height:34px;padding:5px 8px;border:1px solid var(--line);border-radius:8px;background:#fff;cursor:pointer;font-size:12px}
+  .icon-choice:has(input:checked){border:2px solid var(--accent);padding:4px 7px;background:#f3f8f5}
+  .icon-choice input{width:auto;margin:0}
+  .icon-choice img{width:20px;height:20px;object-fit:contain;display:block;flex:0 0 20px}
+  @media(max-width:520px){.icon-dialog{padding:12px}.lrow{grid-template-columns:1fr;gap:4px}}
 </style>
 <style>
 :root{--paper:#F3F0E9;--card:#FFFDF8;--ink:#1B1B22;--muted:#6B6A70;--line:#DCD7CB;--accent:#2F6F5E}
@@ -147,7 +162,14 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
       <div class="opt"><label for="hcolor">Màu tiêu đề</label>
         <div class="pick"><input id="hcolor" type="color" value="#5B4BDB"><input id="hcolor_hex" class="hex" maxlength="7" value="#5B4BDB"></div></div>
       <div class="opt"><label for="halign">Vị trí tiêu đề</label><select id="halign"><option value="left">Trái (avatar cạnh tên)</option><option value="center">Giữa (avatar phía trên)</option></select></div>
-      <div id="iconlib" class="lib"></div>
+      <div class="opt"><label>Kho icon header</label><button type="button" id="open-iconlib">Chọn icon</button></div>
+      <div id="icon-modal" class="icon-modal" aria-hidden="true">
+        <div class="icon-dialog" role="dialog" aria-modal="true" aria-labelledby="icon-modal-title">
+          <div class="icon-dialog-head"><strong id="icon-modal-title">Chọn icon header</strong><button type="button" id="close-iconlib" aria-label="Đóng">×</button></div>
+          <p class="hint">Chọn một icon cho từng vị trí. Bật/tắt hiển thị bằng ô checkbox bên cạnh tên.</p>
+          <div id="iconlib" class="lib"></div>
+        </div>
+      </div>
       <div class="opt"><label>Icon header</label><div class="pick"><label><input id="hi_ph" type="checkbox" checked style="width:auto"> Gọi</label><label><input id="hi_vi" type="checkbox" checked style="width:auto"> Video</label><label><input id="hi_if" type="checkbox" checked style="width:auto"> Info</label></div></div>
       <div class="opt"><label for="isz">Cỡ icon header</label><input id="isz" type="number" min="10" max="40" value="16" style="width:90px"></div>
       <div class="opt"><label for="outsize">Cỡ chữ hệ thống</label>
@@ -767,15 +789,35 @@ const ICON_LIB = [
 ];
 const SLOTS = [['phone', 'Gọi'], ['video', 'Video'], ['info', 'Info']];
 function renderIconLib() {
-  $('#iconlib').innerHTML = '<p class="hint" style="margin:0 0 4px">Kho icon: bấm vào icon để chọn cho từng vị trí</p>' +
-    SLOTS.map(([k, l]) => `<div class="lrow"><span>${l}</span>` + ICON_LIB.map(u =>
-      `<button class="tile${opt.iconSel[k] === u ? ' on' : ''}" data-slot="${k}" data-url="${esc(u)}" title="${esc(u.split('/').pop())}"><img src="${esc(u)}" alt=""></button>`
-    ).join('') + '</div>').join('');
+  $('#iconlib').innerHTML = SLOTS.map(([k, l]) =>
+    `<div class="lrow"><span>${l}</span><div class="icon-options">` + ICON_LIB.map(u =>
+      `<label class="icon-choice"><input type="checkbox" name="icon-${k}" data-slot="${k}" data-url="${esc(u)}" ${opt.iconSel[k] === u ? 'checked' : ''} aria-label="Chọn ${l}: ${esc(u.split('/').pop())}"><img src="${esc(u)}" alt=""><span>${esc(u.split('/').pop().replace('.svg',''))}</span></label>`
+    ).join('') + '</div></div>'
+  ).join('');
+  // Mỗi vị trí chỉ chọn một icon; checkbox giữ giao diện tick dễ nhìn.
+  $('#iconlib').querySelectorAll('input[type="checkbox"]').forEach(input => {
+    input.addEventListener('change', () => {
+      if (!input.checked) { input.checked = true; return; }
+      opt.iconSel[input.dataset.slot] = input.dataset.url;
+      renderIconLib();
+      render();
+    });
+  });
 }
-$('#iconlib').addEventListener('click', e => {
-  const b = e.target.closest('.tile'); if (!b) return;
-  opt.iconSel[b.dataset.slot] = b.dataset.url;
-  renderIconLib(); render();
+$('#open-iconlib').addEventListener('click', () => {
+  $('#icon-modal').classList.add('open');
+  $('#icon-modal').setAttribute('aria-hidden', 'false');
+});
+function closeIconLib() {
+  $('#icon-modal').classList.remove('open');
+  $('#icon-modal').setAttribute('aria-hidden', 'true');
+}
+$('#close-iconlib').addEventListener('click', closeIconLib);
+$('#icon-modal').addEventListener('click', e => {
+  if (e.target === $('#icon-modal')) closeIconLib();
+});
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') closeIconLib();
 });
 renderIconLib();
 sync();
