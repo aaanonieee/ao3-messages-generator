@@ -6,28 +6,7 @@
 <title>Công cụ tạo text fic cho AO3 · v12</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;600;700&family=Roboto:wght@400;600;700&display=swap" rel="stylesheet">
-<style id="cg-style">.lib{display:grid;gap:6px;margin:4px 0 12px}
-.lrow{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
-.lrow>span{width:44px;font-size:13px;color:var(--muted)}
-.tile{width:40px;height:40px;padding:6px;border:1px solid var(--line);border-radius:10px;background:#fff;cursor:pointer}
-.tile.on{border:2px solid var(--accent)}
-.tile img{width:100%;height:100%;object-fit:contain}
-  .icon-modal{display:none;position:fixed;inset:0;z-index:9999;background:rgba(20,20,24,.48);padding:16px;align-items:center;justify-content:center}
-  .icon-modal.open{display:flex}
-  .icon-dialog{width:min(720px,100%);max-height:min(82vh,720px);overflow:auto;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;box-shadow:0 18px 60px rgba(0,0,0,.22)}
-  .icon-dialog-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:8px}
-  .icon-dialog-head strong{font-size:16px}
-  .icon-dialog-head button{font-size:22px;line-height:1;padding:4px 10px}
-  .lib{display:grid;gap:14px;margin:12px 0 0}
-  .lrow{display:grid;grid-template-columns:76px 1fr;gap:8px;align-items:start}
-  .lrow>span{width:auto;font-size:13px;color:var(--muted);padding-top:5px}
-  .icon-options{display:flex;flex-wrap:wrap;gap:6px}
-  .icon-choice{display:flex;align-items:center;gap:5px;min-height:34px;padding:5px 8px;border:1px solid var(--line);border-radius:8px;background:#fff;cursor:pointer;font-size:12px}
-  .icon-choice:has(input:checked){border:2px solid var(--accent);padding:4px 7px;background:#f3f8f5}
-  .icon-choice input{width:auto;margin:0}
-  .icon-choice img{width:20px;height:20px;object-fit:contain;display:block;flex:0 0 20px}
-  @media(max-width:520px){.icon-dialog{padding:12px}.lrow{grid-template-columns:1fr;gap:4px}}
-</style>
+<style id="cg-style"></style>
 <style>
 :root{--paper:#F3F0E9;--card:#FFFDF8;--ink:#1B1B22;--muted:#6B6A70;--line:#DCD7CB;--accent:#2F6F5E}
 *{box-sizing:border-box}
@@ -80,6 +59,13 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 .code{width:100%;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;min-height:120px;background:#1B1B22;color:#E9E6DD;border:0;border-radius:10px;padding:10px}
 .howto{font-size:13px;color:var(--muted);margin:12px 0 0;padding-left:18px}
 .howto li{margin-bottom:4px}
+.pop{position:fixed;inset:0;background:rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center;z-index:50}
+.pop[hidden]{display:none}
+.pbox{background:#fff;border-radius:14px;padding:14px 16px;width:min(360px,92vw);max-height:80vh;overflow:auto;border:1px solid var(--line)}
+.phead{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.irow{display:flex;align-items:center;gap:8px;padding:4px 0;font-size:13px;cursor:pointer}
+.irow img{width:18px;height:18px;object-fit:contain;flex:0 0 18px}
+.irow span{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 </style>
 </head>
 <body>
@@ -162,15 +148,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
       <div class="opt"><label for="hcolor">Màu tiêu đề</label>
         <div class="pick"><input id="hcolor" type="color" value="#5B4BDB"><input id="hcolor_hex" class="hex" maxlength="7" value="#5B4BDB"></div></div>
       <div class="opt"><label for="halign">Vị trí tiêu đề</label><select id="halign"><option value="left">Trái (avatar cạnh tên)</option><option value="center">Giữa (avatar phía trên)</option></select></div>
-      <div class="opt"><label>Kho icon header</label><button type="button" id="open-iconlib">Chọn icon</button></div>
-      <div id="icon-modal" class="icon-modal" aria-hidden="true">
-        <div class="icon-dialog" role="dialog" aria-modal="true" aria-labelledby="icon-modal-title">
-          <div class="icon-dialog-head"><strong id="icon-modal-title">Chọn icon header</strong><button type="button" id="close-iconlib" aria-label="Đóng">×</button></div>
-          <p class="hint">Chọn một icon cho từng vị trí. Bật/tắt hiển thị bằng ô checkbox bên cạnh tên.</p>
-          <div id="iconlib" class="lib"></div>
-        </div>
-      </div>
-      <div class="opt"><label>Icon header</label><div class="pick"><label><input id="hi_ph" type="checkbox" checked style="width:auto"> Gọi</label><label><input id="hi_vi" type="checkbox" checked style="width:auto"> Video</label><label><input id="hi_if" type="checkbox" checked style="width:auto"> Info</label></div></div>
+      <div class="opt"><label>Icon header</label><button id="ibtn" class="small">Chọn icon</button></div>
       <div class="opt"><label for="isz">Cỡ icon header</label><input id="isz" type="number" min="10" max="40" value="16" style="width:90px"></div>
       <div class="opt"><label for="outsize">Cỡ chữ hệ thống</label>
         <input id="outsize" type="number" min="9" max="24" value="11" style="width:90px"></div>
@@ -215,6 +193,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
   </details>
 </footer>
 
+<div id="ipop" class="pop" hidden><div class="pbox"></div></div>
 <script>
 const SAMPLE = `[title]: Nhóm bạn cấp 3
 [avatar]: https://i.imgur.com/xxxxxxx.jpg
@@ -345,7 +324,7 @@ const SYS_TAGS = ['typing','seen','out','ban','mute'];
 let cfg = {};
 let parsed = { blocks: [], names: [], title: '', avatar: '', sysUsed: false };
 let fadeRules = [];
-const opt = { font: '', fontCustom: '', bg: '', havatar: '', thumbs: true, titleColor: '#5B4BDB', iconColor: '#5B4BDB', outSize: 11, nameSize: 12, sysBold: false, sysItalic: true, bgColor: '#FFFFFF', bgOp: 100, imgOp: 100, halign: 'left', bstyle: 'messenger', avShape: 'round', hicons: { phone: true, video: true, info: true }, timeBg: true, iconSize: 16, iconSel: { phone: 'https://aaanonieee.github.io/ao3-messages-generator/icons/phone_800x800.svg', video: 'https://aaanonieee.github.io/ao3-messages-generator/icons/video_800x800.svg', info: 'https://aaanonieee.github.io/ao3-messages-generator/icons/info_800x800.svg' } };
+const opt = { font: '', fontCustom: '', bg: '', havatar: '', thumbs: true, titleColor: '#5B4BDB', iconColor: '#5B4BDB', outSize: 11, nameSize: 12, sysBold: false, sysItalic: true, bgColor: '#FFFFFF', bgOp: 100, imgOp: 100, halign: 'left', bstyle: 'messenger', avShape: 'round', timeBg: true, iconSize: 16, icons: ['https://aaanonieee.github.io/ao3-messages-generator/icons/phone_800x800.svg', 'https://aaanonieee.github.io/ao3-messages-generator/icons/video_800x800.svg', 'https://aaanonieee.github.io/ao3-messages-generator/icons/info_800x800.svg'] };
 
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -455,6 +434,7 @@ function css() {
 .cg-vsvg{display:inline-block;margin-right:12px}
 
 .cg-hd{display:block;height:${opt.iconSize}px;width:auto;filter:${F}}
+.cg-hd+.cg-hd{margin-left:12px}
 .cg-hp{margin-right:12px}
 .cg-cc{display:block;width:18px;height:18px;filter:${F}}
 .cg-ar{display:block;width:12px;height:12px;filter:${F}}
@@ -563,8 +543,7 @@ function html() {
   fadeRules = [];
   const title = parsed.title || (parsed.names.find(n => cfg[n].side === 'l') || '');
   const avSrc = parsed.avatar || opt.havatar.trim();
-  const H = opt.hicons;
-  const hic = [H.phone ? '<img class="cg-hd cg-hp" src="' + esc(opt.iconSel.phone) + '" alt="">' : '', H.video ? '<span class="cg-vsvg"><img class="cg-hd cg-hv" src="' + esc(opt.iconSel.video) + '" alt=""></span>' : '', H.info ? '<img class="cg-hd cg-hi" src="' + esc(opt.iconSel.info) + '" alt="">' : ''].join('');
+  const hic = opt.icons.map(u => `<img class="cg-hd" src="${esc(u)}" alt="">`).join('');
   let out = '<div class="cg-chat">\n';
   if (title || avSrc) {
     const av = avSrc ? `<img class="cg-hav" src="${esc(avSrc)}" alt="">` : '';
@@ -702,7 +681,6 @@ $('#bgc').addEventListener('input', e => { opt.bgColor = e.target.value; $('#bgc
 $('#bgc_hex').addEventListener('input', e => { const v = e.target.value.trim(); if (/^#[0-9a-f]{6}$/i.test(v)) { opt.bgColor = v; $('#bgc').value = v; render(); } });
 $('#bgop').addEventListener('input', e => { opt.bgOp = +e.target.value; $('#bgopv').textContent = opt.bgOp + '%'; render(); });
 $('#imgop').addEventListener('input', e => { opt.imgOp = +e.target.value; $('#imgopv').textContent = opt.imgOp + '%'; render(); });
-[['hi_ph','phone'],['hi_vi','video'],['hi_if','info']].forEach(([id, k]) => $('#' + id).addEventListener('change', e => { const next = { ...opt.hicons, [k]: e.target.checked }; if (!Object.values(next).some(Boolean)) { e.target.checked = true; return; } opt.hicons = next; render(); }));
 $('#halign').addEventListener('change', e => { opt.halign = e.target.value; render(); });
 $('#isz').addEventListener('input', e => { opt.iconSize = +e.target.value || 16; render(); });
 $('#timebg').addEventListener('change', e => { opt.timeBg = e.target.checked; render(); });
@@ -787,39 +765,26 @@ const ICON_LIB = [
   'https://aaanonieee.github.io/ao3-messages-generator/icons/info_800x800.svg',
   'https://aaanonieee.github.io/ao3-messages-generator/icons/3dots-vertical.svg'
 ];
-const SLOTS = [['phone', 'Gọi'], ['video', 'Video'], ['info', 'Info']];
-function renderIconLib() {
-  $('#iconlib').innerHTML = SLOTS.map(([k, l]) =>
-    `<div class="lrow"><span>${l}</span><div class="icon-options">` + ICON_LIB.map(u =>
-      `<label class="icon-choice"><input type="checkbox" name="icon-${k}" data-slot="${k}" data-url="${esc(u)}" ${opt.iconSel[k] === u ? 'checked' : ''} aria-label="Chọn ${l}: ${esc(u.split('/').pop())}"><img src="${esc(u)}" alt=""><span>${esc(u.split('/').pop().replace('.svg',''))}</span></label>`
-    ).join('') + '</div></div>'
-  ).join('');
-  // Mỗi vị trí chỉ chọn một icon; checkbox giữ giao diện tick dễ nhìn.
-  $('#iconlib').querySelectorAll('input[type="checkbox"]').forEach(input => {
-    input.addEventListener('change', () => {
-      if (!input.checked) { input.checked = true; return; }
-      opt.iconSel[input.dataset.slot] = input.dataset.url;
-      renderIconLib();
-      render();
-    });
-  });
+function renderIconBtn() { $('#ibtn').textContent = `Chọn icon (${opt.icons.length}/3)`; }
+function renderIconPop() {
+  $('#ipop .pbox').innerHTML = '<div class="phead"><b>Kho icon header (chọn 1–3)</b><button id="iclose" class="small">Đóng</button></div>' +
+    ICON_LIB.map(u => `<label class="irow"><input type="checkbox" value="${esc(u)}"${opt.icons.includes(u) ? ' checked' : ''}><img src="${esc(u)}" alt=""><span>${esc(u.split('/').pop())}</span></label>`).join('');
+  renderIconBtn();
 }
-$('#open-iconlib').addEventListener('click', () => {
-  $('#icon-modal').classList.add('open');
-  $('#icon-modal').setAttribute('aria-hidden', 'false');
+$('#ibtn').addEventListener('click', () => { $('#ipop').hidden = false; });
+$('#ipop').addEventListener('click', e => { if (e.target.id === 'ipop' || e.target.id === 'iclose') $('#ipop').hidden = true; });
+$('#ipop').addEventListener('change', e => {
+  const u = e.target.value;
+  if (e.target.checked) {
+    if (opt.icons.length >= 3) { e.target.checked = false; return; }
+    opt.icons.push(u);
+  } else {
+    if (opt.icons.length <= 1) { e.target.checked = true; return; }
+    opt.icons = opt.icons.filter(x => x !== u);
+  }
+  renderIconBtn(); render();
 });
-function closeIconLib() {
-  $('#icon-modal').classList.remove('open');
-  $('#icon-modal').setAttribute('aria-hidden', 'true');
-}
-$('#close-iconlib').addEventListener('click', closeIconLib);
-$('#icon-modal').addEventListener('click', e => {
-  if (e.target === $('#icon-modal')) closeIconLib();
-});
-document.addEventListener('keydown', e => {
-  if (e.key === 'Escape') closeIconLib();
-});
-renderIconLib();
+renderIconPop();
 sync();
 </script>
 </body>
