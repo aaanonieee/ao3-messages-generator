@@ -42,11 +42,15 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 .name:last-child{border-bottom:0}
 .name input::placeholder{font-size:11px}
 .nrow{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
-.nrow strong{flex:1;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.opt{display:grid;grid-template-columns:120px 1fr;gap:8px;align-items:center;margin-top:8px;font-size:14px}
+.nrow strong{flex:1;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.opt{display:grid;grid-template-columns:118px minmax(0,1fr);gap:6px 8px;align-items:center;margin-top:6px;font-size:13px}
+.opt input,.opt select,.opt button,.name input,.name select{font-size:13px}
+.opt>label{white-space:nowrap}
+@media(max-width:820px){.opt.wrap{grid-template-columns:1fr;gap:3px}.opt.wrap .pick{flex-wrap:wrap}}
+@media(max-width:520px){main{padding:12px}.panel{padding:12px}.opt{grid-template-columns:104px minmax(0,1fr)}}
 .opt input::placeholder{font-size:11px}
-.pick{display:flex;gap:6px;align-items:center}
-.hex{width:92px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;text-transform:uppercase}
+.pick{display:flex;flex-wrap:nowrap;gap:5px;align-items:center;min-width:0}
+.hex{width:84px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;text-transform:uppercase}
 .ref{font-size:13px;color:var(--muted);margin-top:12px}
 .ref summary{cursor:pointer;color:var(--ink);font-weight:600}
 .ref-item{margin:0 0 10px}
@@ -63,9 +67,10 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 .pop[hidden]{display:none}
 .pbox{background:#fff;border-radius:14px;padding:14px 16px;width:min(360px,92vw);max-height:80vh;overflow:auto;border:1px solid var(--line)}
 .phead{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
-.irow{display:flex;align-items:center;gap:8px;padding:4px 0;font-size:13px;cursor:pointer}
-.irow img{width:18px;height:18px;object-fit:contain;flex:0 0 18px}
-.irow span{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.igrid{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
+.itile{padding:6px;border:1px solid var(--line);border-radius:8px;background:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.itile.on{border:2px solid var(--accent)}
+.itile img{width:22px;height:22px;object-fit:contain;display:block;filter:brightness(0)}
 </style>
 </head>
 <body>
@@ -97,29 +102,29 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
       <details class="ref">
         <summary>Cú pháp</summary>
         <div style="margin-top:10px">
-          <div class="ref-item"><code>[title]: tên</code><span>tên đoạn chat hoặc tên nhóm</span></div>
-                    <div class="ref-item"><code>[name]: lời thoại | 10:23</code><span>tạo một bong bóng. Dòng tiếp theo không có thẻ sẽ nối vào bong bóng đó. Tên chỉ hiện ở lần nói đầu tiên của chuỗi. Thêm | giờ ở cuối để hiện giờ bên cạnh bóng</span></div>
-          <div class="ref-item"><code>[limg]: link</code><span>ảnh bên trái</span></div>
-          <div class="ref-item"><code>[rimg]: link</code><span>ảnh bên phải. Ảnh cùng phía liên tiếp được gộp lại, tối đa 4 ảnh mỗi cụm</span></div>
-          <div class="ref-item"><code>[reaction]: ❤️</code><span>gắn emoji vào tin nhắn hoặc ảnh gần nhất phía trên</span></div>
-          <div class="ref-item"><code>[link]: url | tiêu đề | thumbnail</code><span>thẻ link. Phần thumbnail không bắt buộc</span></div>
+          <div class="ref-item"><code>[title]: tên</code><span>Tên đoạn chat hoặc tên nhóm</span></div>
+                    <div class="ref-item"><code>[name]: lời thoại | 10:23</code><span>Tạo một bong bóng. Dòng tiếp theo không có thẻ sẽ nối vào bong bóng đó. Tên chỉ hiện ở lần nói đầu tiên của chuỗi. Thêm | giờ ở cuối để hiện giờ bên cạnh bóng</span></div>
+          <div class="ref-item"><code>[limg]: link</code><span>Ảnh bên trái</span></div>
+          <div class="ref-item"><code>[rimg]: link</code><span>Ảnh bên phải. Ảnh cùng phía liên tiếp được gộp lại, tối đa 4 ảnh mỗi cụm</span></div>
+          <div class="ref-item"><code>[reaction]: ❤️</code><span>Gắn emoji vào tin nhắn hoặc ảnh gần nhất phía trên</span></div>
+          <div class="ref-item"><code>[link]: url | tiêu đề | thumbnail</code><span>Thẻ link. Phần thumbnail không bắt buộc</span></div>
           <div class="ref-item"><code>[poll]: câu hỏi
 [option]: lựa chọn | số phiếu</code><span>bình chọn. Mỗi lựa chọn một dòng [option], số phiếu không bắt buộc</span></div>
-          <div class="ref-item"><code>[time]: Hôm nay 21:40</code><span>mốc thời gian ở giữa</span></div>
-          <div class="ref-item"><code>[sent]: 21:41</code><span>hiện "Đã gửi, 21:41"</span></div>
-          <div class="ref-item"><code>[delivered]: 21:42</code><span>hiện "Đã nhận, 21:42"</span></div>
-          <div class="ref-item"><code>[call]: missed | 21:42</code><span>thẻ cuộc gọi thoại. Dùng <b>missed</b> (nhỡ) hoặc <b>ended</b> (đã kết thúc, ghi thêm thời lượng như 03:21)</span></div>
-          <div class="ref-item"><code>[vcall]: ended | 03:21</code><span>thẻ cuộc gọi video, dùng cú pháp như thẻ call</span></div>
-          <div class="ref-item"><code>[edited]: name | lịch sử</code><span>hiện "name đã chỉnh sửa" phía trên bóng thoại kế tiếp. Bấm vào để xem lịch sử. Nếu đặt ngay sau [quote] thì hiện bên dưới bóng trả lời</span></div>
-          <div class="ref-item"><code>[quote]: name | nội dung trả lời</code><span>hiện "name đã trả lời bạn"</span></div>
-          <div class="ref-item"><code>[typing]: name</code><span>hiện "name đang soạn tin trả lời..." ở giữa</span></div>
-          <div class="ref-item"><code>[seen]: name</code><span>hiện "Tin nhắn đã được xem bởi name." ở giữa</span></div>
-          <div class="ref-item"><code>[out]: name</code><span>hiện "name đã rời khỏi cuộc trò chuyện."</span></div>
-          <div class="ref-item"><code>[ban]: name</code><span>hiện "name đã bị cấm khỏi cuộc trò chuyện."</span></div>
-          <div class="ref-item"><code>[mute]: name</code><span>hiện "name đã bị tắt tiếng khỏi cuộc trò chuyện."</span></div>
-          <div class="ref-item"><code>&lt;b&gt;đậm&lt;/b&gt;  &lt;i&gt;nghiêng&lt;/i&gt;  &lt;u&gt;gạch chân&lt;/u&gt;  &lt;s&gt;gạch ngang&lt;/s&gt;</code><span>định dạng chữ cơ bản</span></div>
-          <div class="ref-item"><code>&lt;big&gt;to&lt;/big&gt;  &lt;small&gt;nhỏ&lt;/small&gt;  &lt;span style="font-size:20px"&gt;cỡ chữ&lt;/span&gt;</code><span>chỉnh cỡ chữ theo ý bạn</span></div>
-          <div class="ref-item"><code>&lt;ol&gt;&lt;li&gt;bước một&lt;/li&gt;&lt;li&gt;bước hai&lt;/li&gt;&lt;/ol&gt;  &lt;br&gt;  &lt;p&gt;đoạn văn&lt;/p&gt;</code><span>danh sách đánh số, xuống dòng và đoạn văn</span></div>
+          <div class="ref-item"><code>[time]: Hôm nay 21:40</code><span>Mốc thời gian ở giữa</span></div>
+          <div class="ref-item"><code>[sent]: 21:41</code><span>Hiện "Đã gửi, 21:41"</span></div>
+          <div class="ref-item"><code>[delivered]: 21:42</code><span>Hiện "Đã nhận, 21:42"</span></div>
+          <div class="ref-item"><code>[call]: missed | 21:42</code><span>Thẻ cuộc gọi thoại. Dùng <b>missed</b> (nhỡ) hoặc <b>ended</b> (đã kết thúc, ghi thêm thời lượng như 03:21)</span></div>
+          <div class="ref-item"><code>[vcall]: ended | 03:21</code><span>Thẻ cuộc gọi video, dùng cú pháp như thẻ call</span></div>
+          <div class="ref-item"><code>[edited]: name | lịch sử</code><span>Hiện "name đã chỉnh sửa" phía trên bóng thoại kế tiếp. Bấm vào để xem lịch sử. Nếu đặt ngay sau [quote] thì hiện bên dưới bóng trả lời</span></div>
+          <div class="ref-item"><code>[quote]: name | nội dung trả lời</code><span>Hiện "name đã trả lời bạn"</span></div>
+          <div class="ref-item"><code>[typing]: name</code><span>Hiện "name đang soạn tin trả lời..." ở giữa</span></div>
+          <div class="ref-item"><code>[seen]: name</code><span>Hiện "Tin nhắn đã được xem bởi name." ở giữa</span></div>
+          <div class="ref-item"><code>[out]: name</code><span>Hiện "name đã rời khỏi cuộc trò chuyện."</span></div>
+          <div class="ref-item"><code>[ban]: name</code><span>Hiện "name đã bị cấm khỏi cuộc trò chuyện."</span></div>
+          <div class="ref-item"><code>[mute]: name</code><span>Hiện "name đã bị tắt tiếng khỏi cuộc trò chuyện."</span></div>
+          <div class="ref-item"><code>&lt;b&gt;đậm&lt;/b&gt;  &lt;i&gt;nghiêng&lt;/i&gt;  &lt;u&gt;gạch chân&lt;/u&gt;  &lt;s&gt;gạch ngang&lt;/s&gt;</code><span>Định dạng chữ cơ bản</span></div>
+          <div class="ref-item"><code>&lt;big&gt;to&lt;/big&gt;  &lt;small&gt;nhỏ&lt;/small&gt;  &lt;span style="font-size:20px"&gt;cỡ chữ&lt;/span&gt;</code><span>Chỉnh cỡ chữ theo ý bạn</span></div>
+          <div class="ref-item"><code>&lt;ol&gt;&lt;li&gt;bước một&lt;/li&gt;&lt;li&gt;bước hai&lt;/li&gt;&lt;/ol&gt;  &lt;br&gt;  &lt;p&gt;đoạn văn&lt;/p&gt;</code><span>Danh sách đánh số, xuống dòng và đoạn văn</span></div>
         </div>
         <p>Dòng không có thẻ và không nằm sau bong bóng sẽ thành đoạn văn kể chuyện. Nhớ đóng đủ các thẻ HTML.</p>
       </details>
@@ -127,7 +132,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 
     <div class="panel">
       <h2>3. Nhân vật</h2>
-      <div class="opt"><label for="avshape">Khung avatar</label><select id="avshape" style="max-width:160px;justify-self:end"><option value="round">Circle</option><option value="square">Square</option><option value="rounded">Rounded</option><option value="squircle">Squircle</option></select></div>
+      <div class="opt"><label for="avshape">Khung avatar</label><div class="pick"><select id="avshape" style="flex:1;min-width:0"><option value="round">Circle</option><option value="square">Square</option><option value="rounded">Rounded</option><option value="squircle">Squircle</option></select><label for="avsz" style="font-size:13px">Cỡ</label><input id="avsz" type="number" min="16" max="80" value="30" style="width:64px"></div></div>
       <div id="chars"></div>
       <p class="hint">Bên Phải là bạn. Link avatar trực tiếp (tùy chọn) sẽ hiện ảnh đại diện cạnh tên.</p>
       <p class="hint"><strong>Nhớ dùng direct link</strong> dạng đuôi .jpg, .jpeg, .png hoặc .gif.</p>
@@ -136,20 +141,15 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 
     <div class="panel">
       <h2>4. Tùy chỉnh chung</h2>
-      <div class="opt"><label for="bstyle">Kiểu bóng</label><select id="bstyle"><option value="messenger">Messenger</option><option value="wechat">WeChat</option><option value="kakao">KakaoTalk</option><option value="line">LINE</option><option value="ios">iOS</option><option value="telegram">Telegram</option></select></div>
+      <div class="opt"><label for="bstyle">Kiểu bóng thoại</label><select id="bstyle"><option value="messenger">Messenger</option><option value="wechat">WeChat</option><option value="kakao">KakaoTalk</option><option value="line">LINE</option><option value="ios">iOS</option></select></div>
       <div class="opt"><label for="font">Font chữ</label><input id="font" list="fontlist" placeholder="Chọn hoặc gõ tên font"><datalist id="fontlist"><option value="Mặc định hệ thống"><option value="Be Vietnam Pro"><option value="Roboto"><option value="Georgia"><option value="Courier New"><option value="Merriweather"></datalist></div>
-      <div class="opt"><label for="bgc">Màu nền</label><div class="pick"><input id="bgc" type="color" value="#FFFFFF"><input id="bgc_hex" class="hex" maxlength="7" value="#FFFFFF"></div></div>
-      <div class="opt"><label for="bgop">Độ đậm màu nền</label><div class="pick"><input id="bgop" type="range" min="0" max="100" value="100" style="flex:1;padding:0"><span id="bgopv">100%</span></div></div>
-      <div class="opt"><label for="imgop">Độ đậm ảnh nền</label><div class="pick"><input id="imgop" type="range" min="0" max="100" value="100" style="flex:1;padding:0"><span id="imgopv">100%</span></div></div>
-      <div class="opt"><label for="bg">Ảnh nền</label>
-        <input id="bg" placeholder="Link ảnh nền trực tiếp (tùy chọn)"></div>
-      <div class="opt"><label for="havatar">Avatar tiêu đề</label>
-        <input id="havatar" placeholder="Link avatar trực tiếp (tùy chọn)"></div>
-      <div class="opt"><label for="hcolor">Màu tiêu đề</label>
+      <div class="opt"><label for="bgc">Màu nền</label><div class="pick"><input id="bgc" type="color" value="#FFFFFF"><input id="bgc_hex" class="hex" maxlength="7" value="#FFFFFF"><input id="bgop" type="range" min="0" max="100" value="100" style="width:70px"><span id="bgopv">100%</span></div></div>
+      <div class="opt wrap"><label for="bg">Ảnh nền</label><div class="pick"><input id="bg" placeholder="Link ảnh nền trực tiếp" style="flex:1;min-width:0"><select id="bgscale" style="width:auto"><option value="fill">Fill</option><option value="fit">Fit</option><option value="tile">Tile</option></select><input id="imgop" type="range" min="0" max="100" value="100" style="width:70px"><span id="imgopv">100%</span></div></div>
+      <div class="opt wrap"><label for="havatar">Avatar tiêu đề</label><div class="pick"><input id="havatar" placeholder="Link avatar trực tiếp" style="flex:1;min-width:0"><label for="havsz" style="font-size:13px">Cỡ</label><input id="havsz" type="number" min="16" max="80" value="40" style="width:64px"></div></div>
+      <div class="opt"><label for="hcolor">Màu chủ đề</label>
         <div class="pick"><input id="hcolor" type="color" value="#5B4BDB"><input id="hcolor_hex" class="hex" maxlength="7" value="#5B4BDB"></div></div>
-      <div class="opt"><label for="halign">Vị trí tiêu đề</label><select id="halign"><option value="left">Trái (avatar cạnh tên)</option><option value="center">Giữa (avatar phía trên)</option></select></div>
-      <div class="opt"><label>Icon header</label><button id="ibtn" class="small">Chọn icon</button></div>
-      <div class="opt"><label for="isz">Cỡ icon header</label><input id="isz" type="number" min="10" max="40" value="16" style="width:90px"></div>
+      <div class="opt"><label>Icon header</label><div class="pick"><button id="ibtn" style="flex:1;min-width:0">Chọn icon</button><label for="isz" style="font-size:13px">Cỡ</label><input id="isz" type="number" min="10" max="40" value="16" style="width:56px"></div></div>
+      <div class="opt"><label for="halign">Vị trí tiêu đề</label><div class="pick"><select id="halign" style="flex:1;min-width:0"><option value="left">Trái</option><option value="center">Giữa</option></select><label for="htsz" style="font-size:13px">Cỡ</label><input id="htsz" type="number" min="10" max="40" value="16" style="width:56px"></div></div>
       <div class="opt"><label for="outsize">Cỡ chữ hệ thống</label>
         <input id="outsize" type="number" min="9" max="24" value="11" style="width:90px"></div>
       <div class="opt"><label for="namesize">Cỡ tên người nói</label>
@@ -187,7 +187,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 
 <footer class="foot">
   <details class="donate">
-    <summary>Donate</summary>
+    <summary><b>Donate</b></summary>
     <p>Mình hiện đang làm freelancer, thu nhập hơi bấp bênh. Nếu bạn thấy hữu ích và có điều kiện ủng hộ mình, thì dưới đây là thông tin tài khoản để donate. Mình xin cảm ơn nhiều. 😆</p>
     <p>STK: 0903956995 - PHAM THUY THAI HAN - MBBANK</p>
   </details>
@@ -196,7 +196,6 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 <div id="ipop" class="pop" hidden><div class="pbox"></div></div>
 <script>
 const SAMPLE = `[title]: Nhóm bạn cấp 3
-[avatar]: https://i.imgur.com/xxxxxxx.jpg
 [time]: Tối thứ Sáu, 21:40
 [neko]: aloooooooo
 [st]: <b>nghe rồiiiiiiii</b>
@@ -232,7 +231,6 @@ const BSTYLE = {
   kakao:     { br: 12, bt: 12, wall: '#A9BFD7', pad: '6px 10px', rpad: '6px 10px', tail: 'kakao',  tp: 'top',    bd: 'none' },
   line:      { br: 20, bt: 20, wall: '#849EC0', pad: '6px 10px', rpad: '6px 10px', tail: 'line',   tp: 'top',    bd: 'none' },
   ios:       { br: 16, bt: 16, wall: '#FFFFFF', pad: '8px 12px', rpad: '8px 12px', tail: 'ios',    tp: 'bottom', bd: 'none' },
-  telegram:  { br: 14, bt: 14, wall: '#F3EFF9', pad: '6px 10px', rpad: '6px 10px', tail: 'telegram', tp: 'bottom', bd: 'none' }
 };
 // Bubble colors per style: [sender side (right), receiver side (left)]
 const BCOL = {
@@ -240,7 +238,6 @@ const BCOL = {
   kakao:  { self: '#F8EC37', other: '#FFFFFF' },
   line:   { self: '#B2ED8B', other: '#FFFFFF' },
   ios:    { self: '#0F82FF', other: '#E4E4E4' },
-  telegram: { self: '#6C5AA0', other: '#FFFFFF' }
 };
 // Speech-tail pseudo-element for one character's bubbles (only shown on rows that carry .cg-t)
 function tailCss(i, side, c, t) {
@@ -252,8 +249,6 @@ function tailCss(i, side, c, t) {
               : `${sel}{content:"";position:absolute;top:0;right:-6px;width:6px;height:12px;border-left:8px solid ${c};border-top-left-radius:12px}`,
     line:   L ? `${sel}{content:"";position:absolute;top:0;left:-4px;width:12px;height:4px;border-bottom:6px solid ${c};border-bottom-left-radius:12px}`
               : `${sel}{content:"";position:absolute;top:0;right:-4px;width:12px;height:4px;border-bottom:6px solid ${c};border-bottom-right-radius:12px}`,
-    telegram: L ? `${sel}{content:"";position:absolute;display:block;bottom:0;left:-.4em;width:.4em;height:.8em;border-right:.4em solid ${c};border-bottom-right-radius:.8em .4em}`
-              : `${sel}{content:"";position:absolute;display:block;bottom:0;right:-.4em;width:.4em;height:.8em;border-left:.4em solid ${c};border-bottom-left-radius:.8em .4em}`,
     ios:    L ? `${sel}{content:"";position:absolute;display:block;bottom:0;left:-.5em;width:.5em;height:1em;border-right:.5em solid ${c};border-bottom-right-radius:1em .5em}`
               : `${sel}{content:"";position:absolute;display:block;bottom:0;right:-.5em;width:.5em;height:1em;border-left:.5em solid ${c};border-bottom-left-radius:1em .5em}`
   };
@@ -290,7 +285,7 @@ function filterFor(hex) {
   if (FILTER_CACHE[hex]) return FILTER_CACHE[hex];
   const n = parseInt(hex.slice(1), 16);
   const T = [(n >> 16) & 255, (n >> 8) & 255, n & 255].map(v => v / 255);
-  const cost = p => { const o = applyF([1, 1, 1], p); return (o[0]-T[0])**2 + (o[1]-T[1])**2 + (o[2]-T[2])**2; };
+  const cost = p => { const o = applyF([0, 0, 0], p); return (o[0]-T[0])**2 + (o[1]-T[1])**2 + (o[2]-T[2])**2; };
   const lim = { inv: [0, 1], s: [0, 1], sa: [0, 5], h: [0, 360], br: [0, 3], ct: [0, 3] };
   const keys = Object.keys(lim);
   let seed = 12345;
@@ -324,7 +319,7 @@ const SYS_TAGS = ['typing','seen','out','ban','mute'];
 let cfg = {};
 let parsed = { blocks: [], names: [], title: '', avatar: '', sysUsed: false };
 let fadeRules = [];
-const opt = { font: '', fontCustom: '', bg: '', havatar: '', thumbs: true, titleColor: '#5B4BDB', iconColor: '#5B4BDB', outSize: 11, nameSize: 12, sysBold: false, sysItalic: true, bgColor: '#FFFFFF', bgOp: 100, imgOp: 100, halign: 'left', bstyle: 'messenger', avShape: 'round', timeBg: true, iconSize: 16, icons: ['https://aaanonieee.github.io/ao3-messages-generator/icons/phone_800x800.svg', 'https://aaanonieee.github.io/ao3-messages-generator/icons/video_800x800.svg', 'https://aaanonieee.github.io/ao3-messages-generator/icons/info_800x800.svg'] };
+const opt = { font: '', fontCustom: '', bg: '', havatar: '', thumbs: true, titleColor: '#5B4BDB', iconColor: '#5B4BDB', hTouched: false, outSize: 11, nameSize: 12, sysBold: false, sysItalic: true, bgColor: '#FFFFFF', bgOp: 100, imgOp: 100, halign: 'left', bstyle: 'messenger', avShape: 'round', timeBg: true, iconSize: 16, avSize: 30, havSize: 40, bgScale: 'fill', titleSize: 16, icons: ['https://aaanonieee.github.io/ao3-messages-generator/icons/phone.svg', 'https://aaanonieee.github.io/ao3-messages-generator/icons/video.svg', 'https://aaanonieee.github.io/ao3-messages-generator/icons/info.svg'] };
 
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -418,26 +413,28 @@ function sync() {
 function css() {
   const col = rgba(opt.bgColor, opt.bgOp / 100), ia = 1 - opt.imgOp / 100;
   const bg = opt.bg.trim()
-    ? `linear-gradient(${rgba(opt.bgColor, ia)},${rgba(opt.bgColor, ia)}), url("${cssUrl(opt.bg.trim())}") center/cover no-repeat, ${col}`
+    ? `linear-gradient(${rgba(opt.bgColor, ia)},${rgba(opt.bgColor, ia)}), url("${cssUrl(opt.bg.trim())}") ${BGP}, ${col}`
     : col;
   const ic = opt.iconColor, tc = opt.titleColor, os = opt.outSize + 'px', ns = opt.nameSize + 'px';
   const cen = opt.halign === 'center';
   const SB = BSTYLE[opt.bstyle] || BSTYLE.messenger;
   const BR = SB.br, BT = SB.bt;
   const F = filterFor(ic);
+  const FA = filterFor('#BDBDBD');
+  const BGP = { fill: 'center/cover no-repeat', fit: 'center/contain no-repeat', tile: 'left top/auto repeat' }[opt.bgScale] || 'center/cover no-repeat';
   const AVR = { round: '50%', square: '0', rounded: '12px', squircle: '32%' }[opt.avShape] || '50%';
   let s = `.cg-chat{font-family:${fontStack()};font-size:15px;line-height:1.4;max-width:420px;margin:0 auto;padding:12px;box-sizing:border-box;background:${bg};border-radius:14px}
 .cg-head{${cen ? 'display:flex;flex-direction:column;align-items:center;text-align:center;position:relative' : 'display:flex;align-items:center'};padding:4px 4px 10px;margin-bottom:8px;border-bottom:1px solid rgba(0,0,0,.08)}
-.cg-hav{width:40px;height:40px;border-radius:${AVR};flex:0 0 40px;${cen ? 'margin:0 0 6px' : 'margin-right:10px'}}
-.cg-hname{flex:${cen ? '0 0 auto' : '1'};font-size:16px;font-weight:600;color:${tc}}
+.cg-hav{width:${opt.havSize}px;height:${opt.havSize}px;border-radius:${AVR};flex:0 0 40px;${cen ? 'margin:0 0 6px' : 'margin-right:10px'}}
+.cg-hname{flex:${cen ? '0 0 auto' : '1'};font-size:${opt.titleSize}px;font-weight:600;color:${tc}}
 .cg-hic{display:flex;align-items:center;${cen ? 'position:absolute;right:4px;top:12px' : ''}}
 .cg-vsvg{display:inline-block;margin-right:12px}
 
-.cg-hd{display:block;height:${opt.iconSize}px;width:auto;filter:${F}}
+.cg-hd{display:block;width:${opt.iconSize}px;height:${opt.iconSize}px}
 .cg-hd+.cg-hd{margin-left:12px}
 .cg-hp{margin-right:12px}
 .cg-cc{display:block;width:18px;height:18px;filter:${F}}
-.cg-ar{display:block;width:12px;height:12px;filter:${F}}
+.cg-ar{display:block;width:12px;height:12px;filter:${opt.hTouched ? F : FA}}
 .cg-row{display:flex;align-items:flex-end;margin:2px 0}
 .cg-row.cg-r{justify-content:flex-end}
 .cg-row.cg-l{justify-content:flex-start}
@@ -453,15 +450,15 @@ function css() {
 .cg-r.cg-f .cg-bub{border-bottom-right-radius:${BT}px}
 .cg-r.cg-m .cg-bub{border-top-right-radius:${BT}px;border-bottom-right-radius:${BT}px}
 .cg-r.cg-e .cg-bub{border-top-right-radius:${BT}px}
-.cg-av{width:30px;height:30px;border-radius:${AVR};flex:0 0 30px;margin:0 6px 2px 0}
+.cg-av{width:${opt.avSize}px;height:${opt.avSize}px;border-radius:${AVR};flex:0 0 30px;margin:0 6px 2px 0}
 .cg-r .cg-av{margin:0 0 2px 6px}
-.cg-avp{width:30px;flex:0 0 30px;margin:0 6px 2px 0}
+.cg-avp{width:${opt.avSize}px;flex:0 0 ${opt.avSize}px;margin:0 6px 2px 0}
 .cg-r .cg-avp{margin:0 0 2px 6px}
 .cg-rw{position:relative;height:5px;width:100%}
 .cg-bub{position:relative}
 .cg-imw{position:relative;display:inline-block;max-width:100%;vertical-align:bottom}
-.cg-reacts{position:absolute;right:-4px;bottom:-7px;display:flex}
-.cg-reacts span{font-size:8.1px;line-height:1}
+.cg-reacts{position:absolute;right:3.4px;bottom:-5px;display:flex;pointer-events:none}
+.cg-reacts span{display:inline-block;width:10.2px;height:10.2px;font-size:8.5px;line-height:10.2px;text-align:center}
 .cg-edit{font-size:${os};font-weight:300;color:#8E8E93;margin:2px 4px}
 .cg-edit summary{cursor:pointer;color:#6E4BD8}
 .cg-edith{margin-top:4px;padding:8px 10px;background:#F2F2F7;border-radius:12px;color:#1C1C1E;font-weight:400}
@@ -647,7 +644,7 @@ function renderChars() {
         </select>
       </div>
       <div class="nrow" style="margin-top:6px">
-        <input data-k="avatar" value="${esc(c.avatar)}" placeholder="Link avatar trực tiếp (tùy chọn)" style="flex:1">
+        <input data-k="avatar" value="${esc(c.avatar)}" placeholder="Link avatar trực tiếp" style="flex:1">
         <select data-k="mode">
           <option value="solid" ${c.mode === 'solid' ? 'selected' : ''}>Đơn sắc</option>
           <option value="grad" ${c.mode === 'grad' ? 'selected' : ''}>Gradient</option>
@@ -677,6 +674,7 @@ $('#chars').addEventListener('change', e => {
 $('#font').addEventListener('input', e => { opt.font = e.target.value; render(); });
 
 $('#bg').addEventListener('input', e => { opt.bg = e.target.value; render(); });
+$('#bgscale').addEventListener('change', e => { opt.bgScale = e.target.value; render(); });
 $('#bgc').addEventListener('input', e => { opt.bgColor = e.target.value; $('#bgc_hex').value = e.target.value; render(); });
 $('#bgc_hex').addEventListener('input', e => { const v = e.target.value.trim(); if (/^#[0-9a-f]{6}$/i.test(v)) { opt.bgColor = v; $('#bgc').value = v; render(); } });
 $('#bgop').addEventListener('input', e => { opt.bgOp = +e.target.value; $('#bgopv').textContent = opt.bgOp + '%'; render(); });
@@ -694,8 +692,11 @@ $('#bstyle').addEventListener('change', e => {
   render();
 });
 $('#avshape').addEventListener('change', e => { opt.avShape = e.target.value; render(); });
+$('#avsz').addEventListener('input', e => { opt.avSize = +e.target.value || 30; render(); });
+$('#htsz').addEventListener('input', e => { opt.titleSize = +e.target.value || 16; render(); });
+$('#havsz').addEventListener('input', e => { opt.havSize = +e.target.value || 40; render(); });
 $('#havatar').addEventListener('input', e => { opt.havatar = e.target.value; render(); });
-$('#hcolor').addEventListener('input', e => { opt.titleColor = e.target.value; opt.iconColor = e.target.value; $('#hcolor_hex').value = e.target.value; render(); });
+$('#hcolor').addEventListener('input', e => { opt.hTouched = true; opt.titleColor = e.target.value; opt.iconColor = e.target.value; $('#hcolor_hex').value = e.target.value; render(); });
 $('#hcolor_hex').addEventListener('input', e => { const v = e.target.value.trim(); if (/^#[0-9a-f]{6}$/i.test(v)) { opt.titleColor = v; opt.iconColor = v; $('#hcolor').value = v; render(); } });
 $('#outsize').addEventListener('input', e => { opt.outSize = Math.min(24, Math.max(9, +e.target.value || 11)); render(); });
 $('#namesize').addEventListener('input', e => { opt.nameSize = Math.min(24, Math.max(9, +e.target.value || 12)); render(); });
@@ -740,49 +741,41 @@ $('#copy-html').onclick = e => copyText($('#out-html').value, e.target);
 $('#copy-css').onclick = e => copyText($('#out-css').value, e.target);
 
 const ICON_LIB = [
-  'https://aaanonieee.github.io/ao3-messages-generator/icons/info.svg',
   'https://aaanonieee.github.io/ao3-messages-generator/icons/video.svg',
   'https://aaanonieee.github.io/ao3-messages-generator/icons/phone.svg',
-  'https://aaanonieee.github.io/ao3-messages-generator/icons/arrow.svg',
   'https://aaanonieee.github.io/ao3-messages-generator/icons/search.svg',
-  'https://aaanonieee.github.io/ao3-messages-generator/icons/video_800x800.svg',
-  'https://aaanonieee.github.io/ao3-messages-generator/icons/speaker-x.svg',
-  'https://aaanonieee.github.io/ao3-messages-generator/icons/speaker-2.svg',
-  'https://aaanonieee.github.io/ao3-messages-generator/icons/phone_800x800.svg',
-  'https://aaanonieee.github.io/ao3-messages-generator/icons/bell.svg',
+  'https://aaanonieee.github.io/ao3-messages-generator/icons/pinmap.svg',
+  'https://aaanonieee.github.io/ao3-messages-generator/icons/speaker.svg',
+  'https://aaanonieee.github.io/ao3-messages-generator/icons/paperclip.svg',
+  'https://aaanonieee.github.io/ao3-messages-generator/icons/bellslash.svg',
   'https://aaanonieee.github.io/ao3-messages-generator/icons/mic.svg',
-  'https://aaanonieee.github.io/ao3-messages-generator/icons/bell-slash.svg',
-  'https://aaanonieee.github.io/ao3-messages-generator/icons/paper-clip.svg',
-  'https://aaanonieee.github.io/ao3-messages-generator/icons/minus-circle.svg',
-  'https://aaanonieee.github.io/ao3-messages-generator/icons/nosign.svg',
+  'https://aaanonieee.github.io/ao3-messages-generator/icons/3dots_horizontal.svg',
+  'https://aaanonieee.github.io/ao3-messages-generator/icons/ban.svg',
+  'https://aaanonieee.github.io/ao3-messages-generator/icons/arrow.svg',
   'https://aaanonieee.github.io/ao3-messages-generator/icons/link.svg',
-  'https://aaanonieee.github.io/ao3-messages-generator/icons/3dots-horizontal.svg',
-  'https://aaanonieee.github.io/ao3-messages-generator/icons/information.svg',
-  'https://aaanonieee.github.io/ao3-messages-generator/icons/map-pin.svg',
+  'https://aaanonieee.github.io/ao3-messages-generator/icons/3bars.svg',
+  'https://aaanonieee.github.io/ao3-messages-generator/icons/nosign.svg',
+  'https://aaanonieee.github.io/ao3-messages-generator/icons/info.svg',
   'https://aaanonieee.github.io/ao3-messages-generator/icons/gear.svg',
-  'https://aaanonieee.github.io/ao3-messages-generator/icons/3lines.svg',
-  'https://aaanonieee.github.io/ao3-messages-generator/icons/mic-slash.svg',
-  'https://aaanonieee.github.io/ao3-messages-generator/icons/info_800x800.svg',
-  'https://aaanonieee.github.io/ao3-messages-generator/icons/3dots-vertical.svg'
+  'https://aaanonieee.github.io/ao3-messages-generator/icons/bell.svg',
+  'https://aaanonieee.github.io/ao3-messages-generator/icons/micslash.svg',
+  'https://aaanonieee.github.io/ao3-messages-generator/icons/nospeaker.svg',
+  'https://aaanonieee.github.io/ao3-messages-generator/icons/3dots_vertical.svg'
 ];
 function renderIconBtn() { $('#ibtn').textContent = `Chọn icon (${opt.icons.length}/3)`; }
 function renderIconPop() {
-  $('#ipop .pbox').innerHTML = '<div class="phead"><b>Kho icon header (chọn 1–3)</b><button id="iclose" class="small">Đóng</button></div>' +
-    ICON_LIB.map(u => `<label class="irow"><input type="checkbox" value="${esc(u)}"${opt.icons.includes(u) ? ' checked' : ''}><img src="${esc(u)}" alt=""><span>${esc(u.split('/').pop())}</span></label>`).join('');
+  $('#ipop .pbox').innerHTML = '<div class="phead"><b>Kho icon header (chọn 1–3)</b><button id="iclose" class="small">Đóng</button></div><div class="igrid">' +
+    ICON_LIB.map(u => `<button class="itile${opt.icons.includes(u) ? ' on' : ''}" data-url="${esc(u)}" title="${esc(u.split('/').pop())}"><img src="${esc(u)}" alt=""></button>`).join('') + '</div>';
   renderIconBtn();
 }
 $('#ibtn').addEventListener('click', () => { $('#ipop').hidden = false; });
 $('#ipop').addEventListener('click', e => { if (e.target.id === 'ipop' || e.target.id === 'iclose') $('#ipop').hidden = true; });
-$('#ipop').addEventListener('change', e => {
-  const u = e.target.value;
-  if (e.target.checked) {
-    if (opt.icons.length >= 3) { e.target.checked = false; return; }
-    opt.icons.push(u);
-  } else {
-    if (opt.icons.length <= 1) { e.target.checked = true; return; }
-    opt.icons = opt.icons.filter(x => x !== u);
-  }
-  renderIconBtn(); render();
+$('#ipop').addEventListener('click', e => {
+  const t = e.target.closest('.itile'); if (!t) return;
+  const u = t.dataset.url;
+  if (opt.icons.includes(u)) { if (opt.icons.length <= 1) return; opt.icons = opt.icons.filter(x => x !== u); }
+  else { if (opt.icons.length >= 3) return; opt.icons.push(u); }
+  renderIconPop(); renderIconBtn(); render();
 });
 renderIconPop();
 sync();
