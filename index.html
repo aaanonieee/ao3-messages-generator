@@ -321,6 +321,7 @@ const SYS_TAGS = ['typing','seen','out','ban','mute'];
 let cfg = {};
 let parsed = { blocks: [], names: [], title: '', avatar: '', sysUsed: false };
 let fadeRules = [];
+let pollRules = [];
 const opt = { font: '', fontCustom: '', bg: '', havatar: '', thumbs: true, titleColor: '#5B4BDB', iconColor: '#5B4BDB', hTouched: false, outSize: 11, nameSize: 12, sysBold: false, sysItalic: true, bgColor: '#FFFFFF', bgOp: 100, imgOp: 100, halign: 'left', bstyle: 'messenger', avShape: 'round', timeBg: true, iconSize: 16, avSize: 30, havSize: 40, bgScale: 'fill', titleSize: 16, icons: ['https://aaanonieee.github.io/ao3-messages-generator/icons/phone.svg', 'https://aaanonieee.github.io/ao3-messages-generator/icons/video.svg', 'https://aaanonieee.github.io/ao3-messages-generator/icons/info.svg'] };
 
 const $ = s => document.querySelector(s);
@@ -426,10 +427,10 @@ function css() {
   const BGP = { fill: 'center/cover no-repeat', fit: 'center/contain no-repeat', tile: 'left top/auto repeat' }[opt.bgScale] || 'center/cover no-repeat';
   const AVR = { round: '50%', square: '0', rounded: '12px', squircle: '32%' }[opt.avShape] || '50%';
   let s = `.cg-chat{font-family:${fontStack()};font-size:15px;line-height:1.4;max-width:420px;margin:0 auto;padding:12px;box-sizing:border-box;background:${bg};border-radius:14px}
-.cg-head{${cen ? 'display:flex;flex-direction:column;align-items:center;text-align:center;position:relative' : 'display:flex;align-items:center'};padding:4px 4px 10px;margin-bottom:8px;border-bottom:1px solid rgba(0,0,0,.08)}
+.cg-head{${cen ? 'display:flex;flex-direction:column;align-items:center;text-align:center;position:relative' : 'display:flex;align-items:center;text-align:left'};padding:4px 4px 10px;margin-bottom:8px;border-bottom:1px solid rgba(0,0,0,.08)}
 .cg-hav{width:${opt.havSize}px;height:${opt.havSize}px;border-radius:${AVR};flex:0 0 40px;${cen ? 'margin:0 0 6px' : 'margin-right:10px'}}
-.cg-hname{flex:${cen ? '0 0 auto' : '1'};font-size:${opt.titleSize}px;font-weight:600;color:${tc}}
-.cg-hic{display:flex;align-items:center;${cen ? 'position:absolute;right:4px;top:12px' : ''}}
+.cg-hname{flex:${cen ? '0 0 auto' : '1'};min-width:0;text-align:${cen ? 'center' : 'left'};font-size:${opt.titleSize}px;font-weight:600;color:${tc}}
+.cg-hic{display:flex;align-items:center;margin-left:auto;${cen ? 'position:absolute;right:4px;top:12px' : ''}}
 .cg-vsvg{display:inline-block;margin-right:12px}
 
 .cg-hd{display:block;width:${opt.iconSize}px;height:${opt.iconSize}px;filter:brightness(0) ${F}}
@@ -459,7 +460,7 @@ function css() {
 .cg-rw{position:relative;height:5px;width:100%}
 .cg-bub{position:relative}
 .cg-imw{position:relative;display:inline-block;max-width:100%;vertical-align:bottom}
-.cg-reacts{position:absolute;right:3.4px;bottom:-5px;display:flex;pointer-events:none}
+.cg-reacts{position:absolute;right:3.4px;bottom:-5px;display:flex}
 .cg-reacts span{display:inline-block;width:10.2px;height:10.2px;font-size:8.5px;line-height:10.2px;text-align:center}
 .cg-edit{font-size:${os};font-weight:300;color:#8E8E93;margin:2px 4px}
 .cg-edit summary{cursor:pointer;color:#6E4BD8}
@@ -511,9 +512,10 @@ function css() {
   });
   let tails = '';
   if (SB.tail !== 'none') parsed.names.forEach((n, i) => { tails += tailCss(i, cfg[n].side, cfg[n].color, SB.tail); });
-  return s + tails + '\n' + fadeRules.join('\n');
+  return s + tails + '\n' + fadeRules.join('\n') + '\n' + pollRules.join('\n');
 }
 
+const pbar = p => { const k = 'cg-pb' + pollRules.length; pollRules.push(`.${k}{width:${p}%}`); return k; };
 const rx = list => list.length ? `<div class="cg-reacts">${list.map(r => `<span>${esc(r)}</span>`).join('')}</div>` : '';
 
 function imgCluster(run) {
@@ -540,6 +542,7 @@ function html() {
   const seen = {};
   let bi = 0;
   fadeRules = [];
+  pollRules = [];
   const title = parsed.title || (parsed.names.find(n => cfg[n].side === 'l') || '');
   const avSrc = parsed.avatar || opt.havatar.trim();
   const hic = opt.icons.map(u => `<img class="cg-hd" src="${esc(u)}" alt="">`).join('');
@@ -587,7 +590,7 @@ function html() {
       const total = b.opts.reduce((s, o) => s + o.v, 0);
       const rows = b.opts.map(o => {
         const p = total ? Math.round(o.v / total * 100) : 0;
-        return `<div class="cg-po"><div class="cg-pbar" style="width:${p}%"></div><span>${esc(o.t)}</span>${o.v ? `<span>${o.v}</span>` : ''}</div>`;
+        return `<div class="cg-po"><div class="cg-pbar ${pbar(p)}"></div><span>${esc(o.t)}</span>${o.v ? `<span>${o.v}</span>` : ''}</div>`;
       }).join('');
       out += `<div class="cg-row cg-l"><div class="cg-imw"><div class="cg-poll"><div class="cg-pq">${esc(b.q)}</div>${rows}</div>${rx(b.reacts)}</div></div>\n`;
       lastSide = 'l'; prev = null;
