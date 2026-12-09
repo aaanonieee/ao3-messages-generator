@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Công cụ tạo text fic cho AO3 · v12</title>
+<title>Công cụ tạo text fic cho AO3</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;600;700&family=Roboto:wght@400;600;700&display=swap" rel="stylesheet">
 <style id="cg-style"></style>
@@ -106,8 +106,8 @@ main>section:last-child>.panel:last-child{margin-bottom:0}
         <div style="margin-top:10px">
           <div class="ref-item"><code>[title]: tên</code><span>Tên đoạn chat hoặc tên nhóm</span></div>
                     <div class="ref-item"><code>[name]: lời thoại | 10:23</code><span>Tạo một bong bóng. Dòng tiếp theo không có thẻ sẽ nối vào bong bóng đó. Tên chỉ hiện ở lần nói đầu tiên của chuỗi. Thêm | giờ ở cuối để hiện giờ bên cạnh bóng</span></div>
-          <div class="ref-item"><code>[limg]: link</code><span>Ảnh bên trái</span></div>
-          <div class="ref-item"><code>[rimg]: link</code><span>Ảnh bên phải. Ảnh cùng phía liên tiếp được gộp lại, tối đa 4 ảnh mỗi cụm</span></div>
+          <div class="ref-item"><code>[limg]: link hình | 50px</code><span>Ảnh bên trái. Phần | 50px (độ rộng) không bắt buộc, bỏ trống thì dùng độ rộng mặc định (400px)</span></div>
+          <div class="ref-item"><code>[rimg]: link hình | 50px</code><span>Ảnh bên phải, cú pháp chỉnh độ rộng như limg. Ảnh cùng phía liên tiếp được gộp lại, tối đa 4 ảnh mỗi cụm (cụm dùng độ rộng của ảnh đầu tiên có ghi size)</span></div>
           <div class="ref-item"><code>[reaction]: ❤️</code><span>Gắn emoji vào tin nhắn hoặc ảnh gần nhất phía trên</span></div>
           <div class="ref-item"><code>[link]: url | tiêu đề | thumbnail</code><span>Thẻ link. Phần thumbnail không bắt buộc</span></div>
           <div class="ref-item"><code>[poll]: câu hỏi
@@ -136,7 +136,7 @@ main>section:last-child>.panel:last-child{margin-bottom:0}
       <h2>3. Nhân vật</h2>
       <div class="opt"><label for="avshape">Khung avatar</label><div class="pick"><select id="avshape" style="flex:1;min-width:0"><option value="round">Circle</option><option value="square">Square</option><option value="rounded">Rounded</option><option value="squircle">Squircle</option></select><label for="avsz" style="font-size:13px">Cỡ</label><input id="avsz" type="number" min="16" max="80" value="30" style="width:64px"></div></div>
       <div id="chars"></div>
-      <p class="hint">Bên Phải là bạn. Link avatar trực tiếp (tùy chọn) sẽ hiện ảnh đại diện cạnh tên.</p>
+      <p class="hint">Tích "Ẩn tên" để không hiện tên người đó phía trên bóng thoại. <br>Bên Phải là bạn. Link avatar trực tiếp (tùy chọn) sẽ hiện ảnh đại diện cạnh tên.</p>
       <p class="hint"><strong>Nhớ dùng direct link</strong> dạng đuôi .jpg, .jpeg, .png hoặc .gif.</p>
       <p class="hint">Màu bóng: Đơn sắc giữ một màu. Gradient chuyển từ màu thứ nhất sang màu thứ hai. Đậm dần làm mỗi bóng của người này đậm hơn bóng trước.</p>
     </div>
@@ -322,6 +322,8 @@ let cfg = {};
 let parsed = { blocks: [], names: [], title: '', avatar: '', sysUsed: false };
 let fadeRules = [];
 let pollRules = [];
+let imgRules = [];
+const DEF_W = 400;
 const opt = { font: '', fontCustom: '', bg: '', havatar: '', thumbs: true, titleColor: '#5B4BDB', iconColor: '#5B4BDB', hTouched: false, outSize: 11, nameSize: 12, sysBold: false, sysItalic: true, bgColor: '#FFFFFF', bgOp: 100, imgOp: 100, halign: 'left', bstyle: 'messenger', avShape: 'round', timeBg: true, iconSize: 16, avSize: 30, havSize: 40, bgScale: 'fill', titleSize: 16, icons: ['https://aaanonieee.github.io/ao3-messages-generator/icons/phone.svg', 'https://aaanonieee.github.io/ao3-messages-generator/icons/video.svg', 'https://aaanonieee.github.io/ao3-messages-generator/icons/info.svg'] };
 
 const $ = s => document.querySelector(s);
@@ -353,7 +355,11 @@ function parse(src) {
         case 'avatar': break;
         case 'time': if (rest) blocks.push({ k:'time', t:rest }); break;
         case 'limg': case 'rimg':
-          if (rest) { lastMsg = { k:'img', side: key === 'limg' ? 'l' : 'r', src: rest, reacts: [] }; blocks.push(lastMsg); }
+          if (parts[0]) {
+            const wm = (parts[1] || '').match(/^(\d+(?:\.\d+)?)\s*(?:px)?$/i);
+            lastMsg = { k:'img', side: key === 'limg' ? 'l' : 'r', src: parts[0], w: wm ? Math.min(2000, Math.max(1, parseFloat(wm[1]))) : 0, reacts: [] };
+            blocks.push(lastMsg);
+          }
           break;
         case 'reaction': {
           const pb = blocks[blocks.length - 1];
@@ -403,7 +409,7 @@ function parse(src) {
 function sync() {
   parsed = parse($('#src').value);
   parsed.names.forEach((n, i) => {
-    if (!cfg[n]) cfg[n] = { color: PAL[i % PAL.length], color2: '#BF5AF2', mode: 'solid', side: i === 1 ? 'r' : 'l', avatar: '' };
+    if (!cfg[n]) cfg[n] = { color: PAL[i % PAL.length], color2: '#BF5AF2', mode: 'solid', side: i === 1 ? 'r' : 'l', avatar: '', hideName: false };
   });
   const bubbles = parsed.blocks.filter(b => b.k === 'bub' && b.lines.length).length;
   const imgs = parsed.blocks.filter(b => b.k === 'img').length;
@@ -414,6 +420,7 @@ function sync() {
 }
 
 function css() {
+  const BGP = { fill: 'center/cover no-repeat', fit: 'center/contain no-repeat', tile: 'left top/auto repeat' }[opt.bgScale] || 'center/cover no-repeat';
   const col = rgba(opt.bgColor, opt.bgOp / 100), ia = 1 - opt.imgOp / 100;
   const bg = opt.bg.trim()
     ? `linear-gradient(${rgba(opt.bgColor, ia)},${rgba(opt.bgColor, ia)}), url("${cssUrl(opt.bg.trim())}") ${BGP}, ${col}`
@@ -424,7 +431,8 @@ function css() {
   const BR = SB.br, BT = SB.bt;
   const F = filterFor(ic);
   const FA = filterFor('#BDBDBD');
-  const BGP = { fill: 'center/cover no-repeat', fit: 'center/contain no-repeat', tile: 'left top/auto repeat' }[opt.bgScale] || 'center/cover no-repeat';
+  const CF = opt.hTouched ? `brightness(0) ${F}` : 'brightness(0) invert(1)';
+  const DW = DEF_W;
   const AVR = { round: '50%', square: '0', rounded: '12px', squircle: '32%' }[opt.avShape] || '50%';
   let s = `.cg-chat{font-family:${fontStack()};font-size:15px;line-height:1.4;max-width:420px;margin:0 auto;padding:12px;box-sizing:border-box;background:${bg};border-radius:14px}
 .cg-chat *{margin:0;box-sizing:border-box;line-height:1.4}
@@ -437,13 +445,14 @@ function css() {
 .cg-hd{display:block;width:${opt.iconSize}px;height:${opt.iconSize}px;filter:brightness(0) ${F}}
 .cg-hd+.cg-hd{margin-left:12px}
 .cg-hp{margin-right:12px}
-.cg-cc{display:block;width:18px;height:18px;filter:${F}}
+.cg-cc{display:block;width:18px;height:18px;filter:${CF}}
 .cg-ar{display:inline-block;vertical-align:middle;width:12px;height:12px;filter:brightness(0) ${opt.hTouched ? F : FA}}
 .cg-row{display:flex;align-items:flex-end;margin:2px 0}
 .cg-row.cg-r{justify-content:flex-end}
 .cg-row.cg-l{justify-content:flex-start}
 .cg-col{position:relative;display:flex;flex-direction:column;max-width:75%;min-width:0}
 .cg-col.cg-hasr{margin-bottom:0}
+.cg-col.cg-wd{width:100%;max-width:100%}
 .cg-r .cg-col{align-items:flex-end}
 .cg-nm{font-size:${ns};font-weight:600;margin:8px 12px 2px}
 .cg-bub{padding:${SB.pad};border:${SB.bd};border-radius:${BR}px;overflow-wrap:anywhere;word-wrap:break-word}
@@ -461,8 +470,8 @@ function css() {
 .cg-rw{position:relative;height:5px;width:100%}
 .cg-bub{position:relative;display:block;height:auto}
 .cg-imw{position:relative;display:inline-block;max-width:100%;vertical-align:bottom}
-.cg-reacts{position:absolute;right:3.4px;bottom:-5px;display:flex}
-.cg-reacts span{display:inline-block;width:10.2px;height:10.2px;font-size:8.5px;line-height:10.2px;text-align:center}
+.cg-reacts{position:absolute;top:auto;left:auto;right:3.4px;bottom:-5px;display:flex;flex-direction:row;height:10.2px;margin:0;padding:0;border:0;float:none;line-height:10.2px}
+.cg-reacts span{display:block;flex:0 0 10.2px;width:10.2px;height:10.2px;margin:0;padding:0;border:0;font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji","Twemoji Mozilla",sans-serif;font-size:8.5px;font-weight:400;font-style:normal;line-height:10.2px;letter-spacing:0;text-indent:0;text-align:center;vertical-align:top;white-space:nowrap}
 .cg-edit{font-size:${os};font-weight:300;color:#8E8E93;margin:2px 4px}
 .cg-edit summary{cursor:pointer;color:#6E4BD8}
 .cg-edith{margin-top:4px;padding:8px 10px;background:#F2F2F7;border-radius:12px;color:#1C1C1E;font-weight:400}
@@ -481,15 +490,18 @@ function css() {
 .cg-cic{width:40px;height:40px;border-radius:50%;background:#8E8E93;display:flex;align-items:center;justify-content:center;flex:0 0 40px;margin-right:10px;color:#FFFFFF;font-size:18px}
 .cg-csub{font-size:${os};font-weight:300;color:#8E8E93}
 .cg-cbtn{background:#FFFFFF;border-radius:12px;text-align:center;padding:10px;font-weight:600;color:#1C1C1E}
-.cg-img{max-width:240px;width:100%;border-radius:20px;display:block;margin:4px 0}
-.cg-grid{display:flex;flex-wrap:wrap;width:240px;max-width:100%;border-radius:20px;overflow:hidden;margin:4px 0}
+.cg-imw.cg-wf{display:block;width:100%;max-width:${DW}px}
+.cg-img{display:block;width:100%;height:auto;border-radius:20px;margin:4px 0}
+.cg-grid{display:flex;flex-wrap:wrap;width:100%;border-radius:20px;overflow:hidden;margin:4px 0}
 .cg-grid img{width:50%;aspect-ratio:1;display:block}
 .cg-g3 img:first-child{width:100%;aspect-ratio:2 / 1}
-.cg-link{display:block;width:260px;max-width:100%;background:#F2F2F7;color:#1C1C1E;border-radius:16px;overflow:hidden;text-decoration:none;margin:4px 0}
-.cg-lthumb{width:100%;aspect-ratio:16 / 9;display:block}
-.cg-ltext{padding:8px 12px}
-.cg-ltext strong{display:block;font-weight:600;font-size:14px}
-.cg-ltext span{color:#8E8E93;font-size:12px}
+.cg-link{display:block;position:relative;width:100%;background:#F2F2F7;color:#1C1C1E;border-radius:16px;overflow:hidden;margin:4px 0}
+.cg-link a,.cg-link a:link,.cg-link a:visited,.cg-link a:hover{color:#1C1C1E;text-decoration:none;border:0;box-shadow:none;background:none}
+.cg-lta{display:block;width:100%;height:0;margin:0;padding:0 0 56.25%;background-color:#D9D9DE;background-position:center;background-size:cover;background-repeat:no-repeat}
+.cg-ltext{display:block;padding:8px 12px}
+.cg-ltitle{display:block;font-weight:600;font-size:14px}
+.cg-ltitle::after{content:"";position:absolute;top:0;left:0;right:0;bottom:0}
+.cg-lhost{display:block;color:#8E8E93;font-size:12px}
 .cg-poll{background:#FFFFFF;border:1px solid #E5E5EA;border-radius:16px;padding:10px 12px;width:260px;max-width:100%;margin:4px 0}
 .cg-pq{font-weight:600;margin-bottom:6px}
 .cg-po{position:relative;display:block;padding:6px 8px;border-radius:10px;overflow:hidden;background:#F2F2F7;margin:4px 0;font-size:14px}
@@ -514,24 +526,31 @@ function css() {
   });
   let tails = '';
   if (SB.tail !== 'none') parsed.names.forEach((n, i) => { tails += tailCss(i, cfg[n].side, cfg[n].color, SB.tail); });
-  return s + tails + '\n' + fadeRules.join('\n') + '\n' + pollRules.join('\n');
+  return s + tails + '\n' + fadeRules.join('\n') + '\n' + pollRules.join('\n') + '\n' + imgRules.join('\n');
 }
 
 const pbar = p => { const k = 'cg-pb' + pollRules.length; pollRules.push(`.${k}{width:${p}%}`); return k; };
 const rx = list => list.length ? `<div class="cg-reacts">${list.map(r => `<span>${esc(r)}</span>`).join('')}</div>` : '';
 
+const wcls = w => {
+  if (!w) return '';
+  const k = 'cg-w' + String(w).replace('.', '_'), r = `.cg-imw.${k}{width:${w}px;max-width:100%}`;
+  if (!imgRules.includes(r)) imgRules.push(r);
+  return ' ' + k;
+};
 function imgCluster(run) {
   const side = run[0].side, reacts = run.flatMap(i => i.reacts), n = run.length;
+  const wc = wcls((run.find(i => i.w) || {}).w);
   const body = n === 1
     ? `<img class="cg-img" src="${esc(run[0].src)}" alt="">`
     : `<div class="cg-grid cg-g${n}">${run.map(i => `<img src="${esc(i.src)}" alt="">`).join('')}</div>`;
-  return `<div class="cg-row cg-${side}"><div class="cg-col${reacts.length ? ' cg-hasr' : ''}"><div class="cg-imw">${body}${rx(reacts)}</div></div></div>\n`;
+  return `<div class="cg-row cg-${side}"><div class="cg-col cg-wd${reacts.length ? ' cg-hasr' : ''}"><div class="cg-imw cg-wf${wc}">${body}${rx(reacts)}</div></div></div>\n`;
 }
 
 function callCard(b, side) {
   const isVideo = b.kind === 'video', missed = b.st === 'missed';
   const label = (isVideo ? 'Cuộc gọi video' : 'Cuộc gọi thoại') + (missed ? ' nhỡ' : ' đã kết thúc');
-  return `<div class="cg-row cg-${side}"><div class="cg-call"><div class="cg-crow"><div class="cg-cic"><img class="cg-cc" src="${isVideo ? 'https://aaanonieee.github.io/ao3-messages-generator/icons/video_800x800.svg' : 'https://aaanonieee.github.io/ao3-messages-generator/icons/phone_800x800.svg'}" alt=""></div><div><strong>${label}</strong><div class="cg-csub">${esc(b.t)}</div></div></div><div class="cg-cbtn">Gọi lại</div></div></div>\n`;
+  return `<div class="cg-row cg-${side}"><div class="cg-call"><div class="cg-crow"><div class="cg-cic"><img class="cg-cc" src="${isVideo ? 'https://aaanonieee.github.io/ao3-messages-generator/icons/video.svg' : 'https://aaanonieee.github.io/ao3-messages-generator/icons/phone.svg'}" alt=""></div><div><strong>${label}</strong><div class="cg-csub">${esc(b.t)}</div></div></div><div class="cg-cbtn">Gọi lại</div></div></div>\n`;
 }
 
 const editHtml = e => e ? `<details class="cg-edit"><summary>${esc(e.name)} đã chỉnh sửa</summary><div class="cg-edith">${esc(e.h)}</div></details>` : '';
@@ -545,6 +564,7 @@ function html() {
   let bi = 0;
   fadeRules = [];
   pollRules = [];
+  imgRules = [];
   const title = parsed.title || (parsed.names.find(n => cfg[n].side === 'l') || '');
   const avSrc = parsed.avatar || opt.havatar.trim();
   const hic = opt.icons.map(u => `<img class="cg-hd" src="${esc(u)}" alt="">`).join('');
@@ -584,8 +604,13 @@ function html() {
       lastSide = s; prev = b.n; lastAv = false;
     }
     else if (b.k === 'link') {
-      const thumb = opt.thumbs && b.thumb ? `<img class="cg-lthumb" src="${esc(b.thumb)}" alt="">` : '';
-      out += `<div class="cg-row cg-${lastSide}"><div class="cg-imw"><a class="cg-link" href="${esc(b.url)}" target="_blank" rel="noopener">${thumb}<div class="cg-ltext"><strong>${esc(b.title)}</strong><span>${esc(host(b.url))}</span></div></a>${rx(b.reacts)}</div></div>\n`;
+      let thumb = '';
+      if (opt.thumbs && b.thumb) {
+        const tk = 'cg-t' + imgRules.length;
+        imgRules.push(`.${tk}{background-image:url("${cssUrl(b.thumb)}")}`);
+        thumb = `<a class="cg-lta ${tk}" href="${esc(b.url)}" target="_blank" rel="noopener"></a>`;
+      }
+      out += `<div class="cg-row cg-${lastSide}"><div class="cg-imw cg-wf"><div class="cg-link">${thumb}<div class="cg-ltext"><a class="cg-ltitle" href="${esc(b.url)}" target="_blank" rel="noopener">${esc(b.title)}</a><span class="cg-lhost">${esc(host(b.url))}</span></div></div>${rx(b.reacts)}</div></div>\n`;
       prev = null;
     }
     else if (b.k === 'poll') {
@@ -620,7 +645,7 @@ function html() {
       const tOn = (SBX.tp === 'top' && (grp === '' || grp === 'f')) || (SBX.tp === 'bottom' && (grp === '' || grp === 'e'));
       let av = '';
       if (c.avatar) av = first ? `<img class="cg-av" src="${esc(c.avatar)}" alt="">` : '<span class="cg-avp"></span>';
-      const nm = first ? `<div class="cg-nm cg-n${i}">${esc(b.n)}</div>` : '';
+      const nm = first && !c.hideName ? `<div class="cg-nm cg-n${i}">${esc(b.n)}</div>` : '';
       const tm = b.time ? `<span class="cg-btime">${esc(b.time)}</span>` : '';
       out += `<div class="cg-row cg-${c.side}${grp ? ' cg-' + grp : ''}${tOn ? ' cg-t' : ''}">${c.side === 'l' ? av : ''}<div class="cg-col${b.reacts.length ? ' cg-hasr' : ''}">${nm}${editHtml(b.edit)}${b.time ? `<div class="cg-bline">${c.side === 'l' ? '' : tm}<div class="cg-bub cg-c${i}${extra}">${b.lines.join('<br>')}${rx(b.reacts)}</div>${c.side === 'l' ? tm : ''}</div>` : `<div class="cg-bub cg-c${i}${extra}">${b.lines.join('<br>')}${rx(b.reacts)}</div>`}${(nb && nb.k === 'status') ? '<div class="cg-rw"></div>' : ''}</div>${c.side === 'r' ? av : ''}</div>\n`;
     }
@@ -651,6 +676,9 @@ function renderChars() {
         </select>
       </div>
       <div class="nrow" style="margin-top:6px">
+        <label style="display:flex;gap:4px;align-items:center;font-size:13px"><input type="checkbox" data-k="hideName" ${c.hideName ? 'checked' : ''} style="width:auto"> Ẩn tên</label>
+      </div>
+      <div class="nrow" style="margin-top:6px">
         <input data-k="avatar" value="${esc(c.avatar)}" placeholder="Link avatar trực tiếp" style="flex:1">
         <select data-k="mode">
           <option value="solid" ${c.mode === 'solid' ? 'selected' : ''}>Đơn sắc</option>
@@ -674,6 +702,7 @@ $('#chars').addEventListener('change', e => {
   const row = e.target.closest('.name'); if (!row) return;
   const c = cfg[parsed.names[+row.dataset.i]], k = e.target.dataset.k;
   if (k === 'side') c.side = e.target.value;
+  if (k === 'hideName') c.hideName = e.target.checked;
   if (k === 'mode') { c.mode = e.target.value; renderChars(); }
   render();
 });
