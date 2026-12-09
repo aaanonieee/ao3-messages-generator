@@ -106,8 +106,8 @@ main>section:last-child>.panel:last-child{margin-bottom:0}
         <div style="margin-top:10px">
           <div class="ref-item"><code>[title]: tên</code><span>Tên đoạn chat hoặc tên nhóm</span></div>
                     <div class="ref-item"><code>[name]: lời thoại | 10:23</code><span>Tạo một bong bóng. Dòng tiếp theo không có thẻ sẽ nối vào bong bóng đó. Tên chỉ hiện ở lần nói đầu tiên của chuỗi. Thêm | giờ ở cuối để hiện giờ bên cạnh bóng</span></div>
-          <div class="ref-item"><code>[limg]: link</code><span>Ảnh bên trái</span></div>
-          <div class="ref-item"><code>[rimg]: link</code><span>Ảnh bên phải. Ảnh cùng phía liên tiếp được gộp lại, tối đa 4 ảnh mỗi cụm</span></div>
+          <div class="ref-item"><code>[limg]: link | 15px</code><span>Ảnh bên trái</span></div>
+          <div class="ref-item"><code>[rimg]: link | 15px</code><span>Ảnh bên phải. Ảnh cùng phía liên tiếp được gộp lại, tối đa 4 ảnh mỗi cụm</span></div>
           <div class="ref-item"><code>[reaction]: ❤️</code><span>Gắn emoji vào tin nhắn hoặc ảnh gần nhất phía trên</span></div>
           <div class="ref-item"><code>[link]: url | tiêu đề | thumbnail</code><span>Thẻ link. Phần thumbnail không bắt buộc</span></div>
           <div class="ref-item"><code>[poll]: câu hỏi
@@ -118,7 +118,7 @@ main>section:last-child>.panel:last-child{margin-bottom:0}
           <div class="ref-item"><code>[call]: missed | 21:42</code><span>Thẻ cuộc gọi thoại. Dùng <b>missed</b> (nhỡ) hoặc <b>ended</b> (đã kết thúc, ghi thêm thời lượng như 03:21)</span></div>
           <div class="ref-item"><code>[vcall]: ended | 03:21</code><span>Thẻ cuộc gọi video, dùng cú pháp như thẻ call</span></div>
           <div class="ref-item"><code>[edited]: name | lịch sử</code><span>Hiện "name đã chỉnh sửa" phía trên bóng thoại kế tiếp. Bấm vào để xem lịch sử. Nếu đặt ngay sau [quote] thì hiện bên dưới bóng trả lời</span></div>
-          <div class="ref-item"><code>[quote]: name | nội dung trả lời</code><span>Hiện "name đã trả lời bạn"</span></div>
+          <div class="ref-item"><code>[quote]: name | nội dung trả lời</code><span>Hiện "name đã trả lời"</span></div>
           <div class="ref-item"><code>[typing]: name</code><span>Hiện "name đang soạn tin trả lời..." ở giữa</span></div>
           <div class="ref-item"><code>[seen]: name</code><span>Hiện "Tin nhắn đã được xem bởi name." ở giữa</span></div>
           <div class="ref-item"><code>[out]: name</code><span>Hiện "name đã rời khỏi cuộc trò chuyện."</span></div>
@@ -353,7 +353,8 @@ function parse(src) {
         case 'avatar': break;
         case 'time': if (rest) blocks.push({ k:'time', t:rest }); break;
         case 'limg': case 'rimg':
-          if (rest) { lastMsg = { k:'img', side: key === 'limg' ? 'l' : 'r', src: rest, reacts: [] }; blocks.push(lastMsg); }
+          if (rest) { const ip = rest.split('|').map(x => x.trim());
+          lastMsg = { k:'img', side: key === 'limg' ? 'l' : 'r', src: ip[0], size: ip[1] ? (/^\d+(\.\d+)?$/.test(ip[1]) ? ip[1] + 'px' : ip[1]) : '', reacts: [] }; blocks.push(lastMsg); }
           break;
         case 'reaction': {
           const pb = blocks[blocks.length - 1];
@@ -427,17 +428,18 @@ function css() {
   const BGP = { fill: 'center/cover no-repeat', fit: 'center/contain no-repeat', tile: 'left top/auto repeat' }[opt.bgScale] || 'center/cover no-repeat';
   const AVR = { round: '50%', square: '0', rounded: '12px', squircle: '32%' }[opt.avShape] || '50%';
   let s = `.cg-chat{font-family:${fontStack()};font-size:15px;line-height:1.4;max-width:420px;margin:0 auto;padding:12px;box-sizing:border-box;background:${bg};border-radius:14px}
-.cg-head{${cen ? 'display:flex;flex-direction:column;align-items:center;text-align:center;position:relative' : 'display:flex;align-items:center;text-align:left'};padding:4px 4px 10px;margin-bottom:8px;border-bottom:1px solid rgba(0,0,0,.08)}
+.cg-chat *{margin:0;box-sizing:border-box;line-height:1.4}
+.cg-head{${cen ? 'display:flex;flex-direction:column;align-items:center;text-align:center;position:relative' : 'display:block;text-align:left'};padding:4px 4px 10px;margin-bottom:8px;border-bottom:1px solid rgba(0,0,0,.08)}
 .cg-hav{width:${opt.havSize}px;height:${opt.havSize}px;border-radius:${AVR};flex:0 0 40px;${cen ? 'margin:0 0 6px' : 'margin-right:10px'}}
 .cg-hname{flex:${cen ? '0 0 auto' : '1'};min-width:0;text-align:${cen ? 'center' : 'left'};font-size:${opt.titleSize}px;font-weight:600;color:${tc}}
-.cg-hic{display:flex;align-items:center;margin-left:auto;${cen ? 'position:absolute;right:4px;top:12px' : ''}}
+.cg-hic{display:flex;align-items:center;float:right;${cen ? 'position:absolute;right:4px;top:12px' : ''}}
 .cg-vsvg{display:inline-block;margin-right:12px}
 
 .cg-hd{display:block;width:${opt.iconSize}px;height:${opt.iconSize}px;filter:brightness(0) ${F}}
 .cg-hd+.cg-hd{margin-left:12px}
 .cg-hp{margin-right:12px}
-.cg-cc{display:block;width:18px;height:18px;filter:${F}}
-.cg-ar{display:block;width:12px;height:12px;filter:brightness(0) ${opt.hTouched ? F : FA}}
+.cg-cc{display:block;width:20px;height:20px;filter:brightness(0) invert(1)}}
+.cg-ar{display:inline-block;vertical-align:middle;width:12px;height:12px;filter:brightness(0) ${opt.hTouched ? F : FA}}
 .cg-row{display:flex;align-items:flex-end;margin:2px 0}
 .cg-row.cg-r{justify-content:flex-end}
 .cg-row.cg-l{justify-content:flex-start}
@@ -458,9 +460,9 @@ function css() {
 .cg-avp{width:${opt.avSize}px;flex:0 0 ${opt.avSize}px;margin:0 6px 2px 0}
 .cg-r .cg-avp{margin:0 0 2px 6px}
 .cg-rw{position:relative;height:5px;width:100%}
-.cg-bub{position:relative}
+.cg-bub{position:relative;display:block;height:auto}
 .cg-imw{position:relative;display:inline-block;max-width:100%;vertical-align:bottom}
-.cg-reacts{position:absolute;right:3.4px;bottom:-5px;display:flex}
+.cg-reacts{position:absolute;right:3.4px;bottom:-7px;display:flex}
 .cg-reacts span{display:inline-block;width:10.2px;height:10.2px;font-size:8.5px;line-height:10.2px;text-align:center}
 .cg-edit{font-size:${os};font-weight:300;color:#8E8E93;margin:2px 4px}
 .cg-edit summary{cursor:pointer;color:#6E4BD8}
@@ -468,8 +470,8 @@ function css() {
 .cg-qg{display:flex;flex-direction:column;max-width:75%;margin:8px 0}
 .cg-qg.cg-r{margin-left:auto;align-items:flex-end}
 .cg-qg.cg-l{margin-right:auto;align-items:flex-start}
-.cg-rephd{font-size:${os};font-weight:300;color:#8E8E93;margin:0 4px 3px;display:flex;align-items:center}
-.cg-arr{margin-right:4px;color:#8E8E93;font-size:12px}
+.cg-rephd{font-size:${os};font-weight:300;color:#8E8E93;margin:0 4px 3px;display:block}
+.cg-arr{display:inline-block;vertical-align:middle;margin-right:4px;color:#8E8E93;font-size:12px}
 .cg-repq{background:#F2F2F7;color:#6B6B70;border-radius:18px;padding:8px 13px;max-width:100%;overflow-wrap:anywhere}
 .cg-qb{margin-top:-8px;position:relative;padding:8px 13px;border-radius:${BR}px;overflow-wrap:anywhere}
 .cg-qg.cg-r .cg-qb{border-bottom-right-radius:${BT}px}
@@ -485,13 +487,15 @@ function css() {
 .cg-grid img{width:50%;aspect-ratio:1;display:block}
 .cg-g3 img:first-child{width:100%;aspect-ratio:2 / 1}
 .cg-link{display:block;width:260px;max-width:100%;background:#F2F2F7;color:#1C1C1E;border-radius:16px;overflow:hidden;text-decoration:none;margin:4px 0}
-.cg-lthumb{width:100%;aspect-ratio:16 / 9;display:block}
+.cg-lt-t{display:block;padding:8px 12px 0;font-weight:600;font-size:14px}
+.cg-lt-d{display:block;padding:0 12px 8px;color:#8E8E93;font-size:12px}
 .cg-ltext{padding:8px 12px}
 .cg-ltext strong{display:block;font-weight:600;font-size:14px}
 .cg-ltext span{color:#8E8E93;font-size:12px}
 .cg-poll{background:#FFFFFF;border:1px solid #E5E5EA;border-radius:16px;padding:10px 12px;width:260px;max-width:100%;margin:4px 0}
 .cg-pq{font-weight:600;margin-bottom:6px}
-.cg-po{position:relative;display:flex;justify-content:space-between;padding:6px 8px;border-radius:10px;overflow:hidden;background:#F2F2F7;margin:4px 0;font-size:14px}
+.cg-po{position:relative;display:block;padding:6px 8px;border-radius:10px;overflow:hidden;background:#F2F2F7;margin:4px 0;font-size:14px}
+.cg-pv{float:right}
 .cg-pbar{position:absolute;left:0;top:0;bottom:0;background:#D1E3FF}
 .cg-po span{position:relative}
 .cg-time{text-align:center;color:#8E8E93;font-size:${os};font-weight:300;margin:14px 0 8px}
@@ -516,12 +520,13 @@ function css() {
 }
 
 const pbar = p => { const k = 'cg-pb' + pollRules.length; pollRules.push(`.${k}{width:${p}%}`); return k; };
+const sizeCls = sz => { if (!sz) return ''; const k = 'cg-is' + pollRules.length; pollRules.push(`.${k}{width:${sz};max-width:100%}`); return ' ' + k; };
 const rx = list => list.length ? `<div class="cg-reacts">${list.map(r => `<span>${esc(r)}</span>`).join('')}</div>` : '';
 
 function imgCluster(run) {
   const side = run[0].side, reacts = run.flatMap(i => i.reacts), n = run.length;
   const body = n === 1
-    ? `<img class="cg-img" src="${esc(run[0].src)}" alt="">`
+    ? `<img class="cg-img${sizeCls(run[0].size)}" src="${esc(run[0].src)}" alt="">`
     : `<div class="cg-grid cg-g${n}">${run.map(i => `<img src="${esc(i.src)}" alt="">`).join('')}</div>`;
   return `<div class="cg-row cg-${side}"><div class="cg-col${reacts.length ? ' cg-hasr' : ''}"><div class="cg-imw">${body}${rx(reacts)}</div></div></div>\n`;
 }
@@ -529,7 +534,7 @@ function imgCluster(run) {
 function callCard(b, side) {
   const isVideo = b.kind === 'video', missed = b.st === 'missed';
   const label = (isVideo ? 'Cuộc gọi video' : 'Cuộc gọi thoại') + (missed ? ' nhỡ' : ' đã kết thúc');
-  return `<div class="cg-row cg-${side}"><div class="cg-call"><div class="cg-crow"><div class="cg-cic"><img class="cg-cc" src="${isVideo ? 'https://aaanonieee.github.io/ao3-messages-generator/icons/video_800x800.svg' : 'https://aaanonieee.github.io/ao3-messages-generator/icons/phone_800x800.svg'}" alt=""></div><div><strong>${label}</strong><div class="cg-csub">${esc(b.t)}</div></div></div><div class="cg-cbtn">Gọi lại</div></div></div>\n`;
+  return `<div class="cg-row cg-${side}"><div class="cg-call"><div class="cg-crow"><div class="cg-cic"><img class="cg-cc" src="${isVideo ? 'https://aaanonieee.github.io/ao3-messages-generator/icons/video.svg' : 'https://aaanonieee.github.io/ao3-messages-generator/icons/phone.svg'}" alt=""></div><div><strong>${label}</strong><div class="cg-csub">${esc(b.t)}</div></div></div><div class="cg-cbtn">Gọi lại</div></div></div>\n`;
 }
 
 const editHtml = e => e ? `<details class="cg-edit"><summary>${esc(e.name)} đã chỉnh sửa</summary><div class="cg-edith">${esc(e.h)}</div></details>` : '';
@@ -549,7 +554,7 @@ function html() {
   let out = '<div class="cg-chat">\n';
   if (title || avSrc) {
     const av = avSrc ? `<img class="cg-hav" src="${esc(avSrc)}" alt="">` : '';
-    out += `<div class="cg-head">${av}<strong class="cg-hname">${esc(title)}</strong><span class="cg-hic">${hic}</span></div>\n`;
+    out += `<div class="cg-head">${av}<span class="cg-hic">${hic}</span><strong class="cg-hname">${esc(title)}</strong></div>\n`;
   }
   let prev = null, lastSide = 'r', lastAv = false;
   for (let x = 0; x < B.length; x++) {
@@ -578,19 +583,21 @@ function html() {
         if (p.k === 'bub' && p.lines.length && p.n !== b.n) { qt = p.lines.join('<br>'); break; }
       }
       const card = qt ? `<div class="cg-repq">${qt}</div>` : '';
-      out += `<div class="cg-qg cg-${s}"><div class="cg-rephd"><span class="cg-arr"><img class="cg-ar" src="https://aaanonieee.github.io/ao3-messages-generator/icons/arrow.svg" alt=""></span>${esc(b.n)} đã trả lời bạn</div>${card}<div class="cg-qb cg-c${i}">${b.reply}</div>${editHtml(b.edit)}${B[x + 1] && B[x + 1].k === 'status' ? '<div class="cg-rw"></div>' : ''}</div>\n`;
+      out += `<div class="cg-qg cg-${s}"><div class="cg-rephd"><span class="cg-arr"><img class="cg-ar" src="https://aaanonieee.github.io/ao3-messages-generator/icons/arrow.svg" alt=""></span>${esc(b.n)} đã trả lời</div>${card}<div class="cg-qb cg-c${i}">${b.reply}</div>${editHtml(b.edit)}${B[x + 1] && B[x + 1].k === 'status' ? '<div class="cg-rw"></div>' : ''}</div>\n`;
       lastSide = s; prev = b.n; lastAv = false;
     }
     else if (b.k === 'link') {
-      const thumb = opt.thumbs && b.thumb ? `<img class="cg-lthumb" src="${esc(b.thumb)}" alt="">` : '';
-      out += `<div class="cg-row cg-${lastSide}"><div class="cg-imw"><a class="cg-link" href="${esc(b.url)}" target="_blank" rel="noopener">${thumb}<div class="cg-ltext"><strong>${esc(b.title)}</strong><span>${esc(host(b.url))}</span></div></a>${rx(b.reacts)}</div></div>\n`;
+      const lk = 'cg-lt' + pollRules.length;
+      if (opt.thumbs && b.thumb) pollRules.push(`.${lk}{display:block;width:100%;aspect-ratio:16 / 9;background:url("${cssUrl(b.thumb)}") center/cover no-repeat}`);
+      const thumb = opt.thumbs && b.thumb ? `<span class="${lk}"></span>` : '';
+      out += `<div class="cg-row cg-${lastSide}"><div class="cg-imw"><a class="cg-link" href="${esc(b.url)}" target="_blank" rel="noopener">${thumb}<span class="cg-lt-t">${esc(b.title)}</span><span class="cg-lt-d">${esc(host(b.url))}</span></a>${rx(b.reacts)}</div></div>\n`;
       prev = null;
     }
     else if (b.k === 'poll') {
       const total = b.opts.reduce((s, o) => s + o.v, 0);
       const rows = b.opts.map(o => {
         const p = total ? Math.round(o.v / total * 100) : 0;
-        return `<div class="cg-po"><div class="cg-pbar ${pbar(p)}"></div><span>${esc(o.t)}</span>${o.v ? `<span>${o.v}</span>` : ''}</div>`;
+        return `<div class="cg-po"><div class="cg-pbar ${pbar(p)}"></div><span>${esc(o.t)}</span>${o.v ? `<span class="cg-pv">${o.v}</span>` : ''}</div>`;
       }).join('');
       out += `<div class="cg-row cg-l"><div class="cg-imw"><div class="cg-poll"><div class="cg-pq">${esc(b.q)}</div>${rows}</div>${rx(b.reacts)}</div></div>\n`;
       lastSide = 'l'; prev = null;
@@ -627,7 +634,7 @@ function html() {
 }
 
 function render() {
-  const h = html(), c = css();
+  const h = html().replace(/\n/g, ''), c = css();
   $('#cg-style').textContent = c;
   $('#preview').innerHTML = parsed.blocks.length ? h : '<p class="empty">Dán văn bản fic vào mục 2 để xem trước.</p>';
   $('#out-html').value = h;
