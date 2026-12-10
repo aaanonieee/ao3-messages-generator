@@ -136,9 +136,7 @@ main>section:last-child>.panel:last-child{margin-bottom:0}
       <h2>3. Nhân vật</h2>
       <div class="opt"><label for="avshape">Khung avatar</label><div class="pick"><select id="avshape" style="flex:1;min-width:0"><option value="round">Circle</option><option value="square">Square</option><option value="rounded">Rounded</option><option value="squircle">Squircle</option></select><label for="avsz" style="font-size:13px">Cỡ</label><input id="avsz" type="number" min="16" max="80" value="30" style="width:64px"></div></div>
       <div id="chars"></div>
-      <p class="hint">Tích "Ẩn tên" để không hiện tên người đó phía trên bóng thoại. <br>Bên Phải là bạn. Link avatar trực tiếp (tùy chọn) sẽ hiện ảnh đại diện cạnh tên.</p>
       <p class="hint"><strong>Nhớ dùng direct link</strong> dạng đuôi .jpg, .jpeg, .png hoặc .gif.</p>
-      <p class="hint">Màu bóng: Đơn sắc giữ một màu. Gradient chuyển từ màu thứ nhất sang màu thứ hai. Đậm dần làm mỗi bóng của người này đậm hơn bóng trước.</p>
     </div>
 
     <div class="panel">
@@ -150,7 +148,7 @@ main>section:last-child>.panel:last-child{margin-bottom:0}
       <div class="opt wrap"><label for="havatar">Avatar tiêu đề</label><div class="pick"><input id="havatar" placeholder="Link avatar trực tiếp" style="flex:1;min-width:0"><label for="havsz" style="font-size:13px">Cỡ</label><input id="havsz" type="number" min="16" max="80" value="40" style="width:64px"></div></div>
       <div class="opt"><label for="hcolor">Màu chủ đề</label>
         <div class="pick"><input id="hcolor" type="color" value="#5B4BDB"><input id="hcolor_hex" class="hex" maxlength="7" value="#5B4BDB"></div></div>
-      <div class="opt"><label>Icon header</label><div class="pick"><button id="ibtn" style="flex:1;min-width:0">Chọn icon</button><label for="isz" style="font-size:13px">Cỡ</label><input id="isz" type="number" min="10" max="40" value="16" style="width:56px"></div></div>
+      <div class="opt"><label>Icon header</label><div class="pick"><button id="ibtn" style="flex:1;min-width:0;text-align:left">Chọn icon</button><label for="isz" style="font-size:13px">Cỡ</label><input id="isz" type="number" min="10" max="40" value="16" style="width:56px"></div></div>
       <div class="opt"><label for="halign">Vị trí tiêu đề</label><div class="pick"><select id="halign" style="flex:1;min-width:0"><option value="left">Trái</option><option value="center">Giữa</option></select><label for="htsz" style="font-size:13px">Cỡ</label><input id="htsz" type="number" min="10" max="40" value="16" style="width:56px"></div></div>
       <div class="opt"><label for="outsize">Cỡ chữ hệ thống</label>
         <input id="outsize" type="number" min="9" max="24" value="11" style="width:90px"></div>
@@ -323,7 +321,7 @@ let parsed = { blocks: [], names: [], title: '', avatar: '', sysUsed: false };
 let fadeRules = [];
 let pollRules = [];
 let imgRules = [];
-const DEF_W = 400;
+const DEF_W = 267;
 const opt = { font: '', fontCustom: '', bg: '', havatar: '', thumbs: true, titleColor: '#5B4BDB', iconColor: '#5B4BDB', hTouched: false, outSize: 11, nameSize: 12, sysBold: false, sysItalic: true, bgColor: '#FFFFFF', bgOp: 100, imgOp: 100, halign: 'left', bstyle: 'messenger', avShape: 'round', timeBg: true, iconSize: 16, avSize: 30, havSize: 40, bgScale: 'fill', titleSize: 16, icons: ['https://aaanonieee.github.io/ao3-messages-generator/icons/phone.svg', 'https://aaanonieee.github.io/ao3-messages-generator/icons/video.svg', 'https://aaanonieee.github.io/ao3-messages-generator/icons/info.svg'] };
 
 const $ = s => document.querySelector(s);
@@ -485,7 +483,7 @@ function css() {
 .cg-qg.cg-r .cg-qb{border-bottom-right-radius:${BT}px}
 .cg-qg.cg-l .cg-qb{border-bottom-left-radius:${BT}px}
 .cg-qg .cg-edit{margin:4px 4px 0}
-.cg-call{width:250px;max-width:100%;background:#F2F2F7;border-radius:18px;padding:12px;margin:4px 0}
+.cg-call{width:167px;max-width:100%;background:#F2F2F7;border-radius:18px;padding:12px;margin:4px 0}
 .cg-crow{display:flex;align-items:center;margin-bottom:10px}
 .cg-cic{width:40px;height:40px;border-radius:50%;background:#8E8E93;display:flex;align-items:center;justify-content:center;flex:0 0 40px;margin-right:10px;color:#FFFFFF;font-size:18px}
 .cg-csub{font-size:${os};font-weight:300;color:#8E8E93}
@@ -495,9 +493,15 @@ function css() {
 .cg-grid{display:flex;flex-wrap:wrap;width:100%;border-radius:20px;overflow:hidden;margin:4px 0}
 .cg-grid img{width:50%;aspect-ratio:1;display:block}
 .cg-g3 img:first-child{width:100%;aspect-ratio:2 / 1}
-.cg-link{display:block;position:relative;width:100%;background:#F2F2F7;color:#1C1C1E;border-radius:16px;overflow:hidden;margin:4px 0}
+.cg-lw{display:flex;align-items:center;width:100%;max-width:${DW + 46}px;min-width:0}
+.cg-row.cg-l .cg-lw{margin-right:auto}
+.cg-row.cg-r .cg-lw{margin-left:auto}
+.cg-share{flex:0 0 34px;width:34px;height:34px;border-radius:50%;background:#E5E5EA;display:flex;align-items:center;justify-content:center;margin:0 6px}
+.cg-share img{display:block;width:16px;height:16px;filter:brightness(0)}
+.cg-link{display:block;position:relative;flex:1 1 auto;min-width:0;background:#F2F2F7;color:#1C1C1E;border-radius:16px;margin:4px 0}
 .cg-link a,.cg-link a:link,.cg-link a:visited,.cg-link a:hover{color:#1C1C1E;text-decoration:none;border:0;box-shadow:none;background:none}
-.cg-lta{display:block;width:100%;height:0;margin:0;padding:0 0 56.25%;background-color:#D9D9DE;background-position:center;background-size:cover;background-repeat:no-repeat}
+.cg-lta{display:block;position:relative;width:100%;padding-top:56.25%;overflow:hidden;background:#D9D9DE;border-radius:16px 16px 0 0}
+.cg-lthumb{position:absolute;top:0;left:0;width:100%;height:100%;object-fit:cover;display:block;margin:0;padding:0;border:0}
 .cg-ltext{display:block;padding:8px 12px}
 .cg-ltitle{display:block;font-weight:600;font-size:14px}
 .cg-ltitle::after{content:"";position:absolute;top:0;left:0;right:0;bottom:0}
@@ -600,17 +604,14 @@ function html() {
         if (p.k === 'bub' && p.lines.length && p.n !== b.n) { qt = p.lines.join('<br>'); break; }
       }
       const card = qt ? `<div class="cg-repq">${qt}</div>` : '';
-      out += `<div class="cg-qg cg-${s}"><div class="cg-rephd"><span class="cg-arr"><img class="cg-ar" src="https://aaanonieee.github.io/ao3-messages-generator/icons/arrow.svg" alt=""></span>${esc(b.n)} đã trả lời</div>${card}<div class="cg-qb cg-c${i}">${b.reply}</div>${editHtml(b.edit)}${B[x + 1] && B[x + 1].k === 'status' ? '<div class="cg-rw"></div>' : ''}</div>\n`;
+      out += `<div class="cg-qg cg-${s}"><div class="cg-rephd"><span class="cg-arr"><img class="cg-ar" src="https://aaanonieee.github.io/ao3-messages-generator/icons/reply.svg" alt=""></span>${esc(b.n)} đã trả lời</div>${card}<div class="cg-qb cg-c${i}">${b.reply}</div>${editHtml(b.edit)}${B[x + 1] && B[x + 1].k === 'status' ? '<div class="cg-rw"></div>' : ''}</div>\n`;
       lastSide = s; prev = b.n; lastAv = false;
     }
     else if (b.k === 'link') {
-      let thumb = '';
-      if (opt.thumbs && b.thumb) {
-        const tk = 'cg-t' + imgRules.length;
-        imgRules.push(`.${tk}{background-image:url("${cssUrl(b.thumb)}")}`);
-        thumb = `<a class="cg-lta ${tk}" href="${esc(b.url)}" target="_blank" rel="noopener"></a>`;
-      }
-      out += `<div class="cg-row cg-${lastSide}"><div class="cg-imw cg-wf"><div class="cg-link">${thumb}<div class="cg-ltext"><a class="cg-ltitle" href="${esc(b.url)}" target="_blank" rel="noopener">${esc(b.title)}</a><span class="cg-lhost">${esc(host(b.url))}</span></div></div>${rx(b.reacts)}</div></div>\n`;
+      const thumb = opt.thumbs && b.thumb ? `<a class="cg-lta" href="${esc(b.url)}" target="_blank" rel="noopener"><img class="cg-lthumb" src="${esc(b.thumb)}" alt=""></a>` : '';
+      const share = `<a class="cg-share" href="${esc(b.url)}" target="_blank" rel="noopener"><img src="https://aaanonieee.github.io/ao3-messages-generator/icons/share.svg" alt=""></a>`;
+      const card = `<div class="cg-link">${thumb}<div class="cg-ltext"><a class="cg-ltitle" href="${esc(b.url)}" target="_blank" rel="noopener">${esc(b.title)}</a><span class="cg-lhost">${esc(host(b.url))}</span></div>${rx(b.reacts)}</div>`;
+      out += `<div class="cg-row cg-${lastSide}"><div class="cg-lw">${lastSide === 'l' ? card + share : share + card}</div></div>\n`;
       prev = null;
     }
     else if (b.k === 'poll') {
@@ -668,15 +669,13 @@ function renderChars() {
     return `<div class="name" data-i="${i}">
       <div class="nrow">
         <strong>${esc(n)}</strong>
+        <label style="display:flex;gap:4px;align-items:center;font-size:13px;white-space:nowrap"><input type="checkbox" data-k="hideName" ${c.hideName ? 'checked' : ''} style="width:auto"> Ẩn tên</label>
         <input type="color" data-k="color" value="${c.color}" title="Màu bong bóng">
         <input type="color" data-k="color2" value="${c.color2}" title="Màu thứ hai (gradient)" ${isGrad ? '' : 'disabled'} style="${isGrad ? '' : 'opacity:.4'}">
         <select data-k="side">
           <option value="l" ${c.side === 'l' ? 'selected' : ''}>Trái</option>
           <option value="r" ${c.side === 'r' ? 'selected' : ''}>Phải</option>
         </select>
-      </div>
-      <div class="nrow" style="margin-top:6px">
-        <label style="display:flex;gap:4px;align-items:center;font-size:13px"><input type="checkbox" data-k="hideName" ${c.hideName ? 'checked' : ''} style="width:auto"> Ẩn tên</label>
       </div>
       <div class="nrow" style="margin-top:6px">
         <input data-k="avatar" value="${esc(c.avatar)}" placeholder="Link avatar trực tiếp" style="flex:1">
@@ -779,24 +778,25 @@ $('#copy-css').onclick = e => copyText($('#out-css').value, e.target);
 const ICON_LIB = [
   'https://aaanonieee.github.io/ao3-messages-generator/icons/video.svg',
   'https://aaanonieee.github.io/ao3-messages-generator/icons/phone.svg',
+  'https://aaanonieee.github.io/ao3-messages-generator/icons/info.svg',
   'https://aaanonieee.github.io/ao3-messages-generator/icons/search.svg',
   'https://aaanonieee.github.io/ao3-messages-generator/icons/pinmap.svg',
-  'https://aaanonieee.github.io/ao3-messages-generator/icons/speaker.svg',
   'https://aaanonieee.github.io/ao3-messages-generator/icons/paperclip.svg',
+  'https://aaanonieee.github.io/ao3-messages-generator/icons/link.svg',
+  'https://aaanonieee.github.io/ao3-messages-generator/icons/gear.svg',
+  'https://aaanonieee.github.io/ao3-messages-generator/icons/3dots_horizontal.svg',
+  'https://aaanonieee.github.io/ao3-messages-generator/icons/3dots_vertical.svg',
+  'https://aaanonieee.github.io/ao3-messages-generator/icons/3bars.svg',
+  'https://aaanonieee.github.io/ao3-messages-generator/icons/ban.svg',
+  'https://aaanonieee.github.io/ao3-messages-generator/icons/nosign.svg',
+  'https://aaanonieee.github.io/ao3-messages-generator/icons/reply.svg',
+  'https://aaanonieee.github.io/ao3-messages-generator/icons/share.svg',
+  'https://aaanonieee.github.io/ao3-messages-generator/icons/bell.svg',
   'https://aaanonieee.github.io/ao3-messages-generator/icons/bellslash.svg',
   'https://aaanonieee.github.io/ao3-messages-generator/icons/mic.svg',
-  'https://aaanonieee.github.io/ao3-messages-generator/icons/3dots_horizontal.svg',
-  'https://aaanonieee.github.io/ao3-messages-generator/icons/ban.svg',
-  'https://aaanonieee.github.io/ao3-messages-generator/icons/arrow.svg',
-  'https://aaanonieee.github.io/ao3-messages-generator/icons/link.svg',
-  'https://aaanonieee.github.io/ao3-messages-generator/icons/3bars.svg',
-  'https://aaanonieee.github.io/ao3-messages-generator/icons/nosign.svg',
-  'https://aaanonieee.github.io/ao3-messages-generator/icons/info.svg',
-  'https://aaanonieee.github.io/ao3-messages-generator/icons/gear.svg',
-  'https://aaanonieee.github.io/ao3-messages-generator/icons/bell.svg',
   'https://aaanonieee.github.io/ao3-messages-generator/icons/micslash.svg',
-  'https://aaanonieee.github.io/ao3-messages-generator/icons/nospeaker.svg',
-  'https://aaanonieee.github.io/ao3-messages-generator/icons/3dots_vertical.svg'
+  'https://aaanonieee.github.io/ao3-messages-generator/icons/speaker.svg',
+  'https://aaanonieee.github.io/ao3-messages-generator/icons/nospeaker.svg'
 ];
 function renderIconBtn() { $('#ibtn').textContent = `Chọn icon (${opt.icons.length}/3)`; }
 function renderIconPop() {
