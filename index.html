@@ -4,6 +4,11 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Công cụ tạo text fic cho AO3</title>
+<meta name="description" content="Công cụ tạo text fic chat cho AO3">
+<meta property="og:title" content="Công cụ tạo text fic cho AO3">
+<meta property="og:description" content="Công cụ tạo text fic chat cho AO3">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;600;700&family=Roboto:wght@400;600;700&display=swap" rel="stylesheet">
 <style id="cg-style"></style>
@@ -160,9 +165,8 @@ main>section:last-child>.panel:last-child{margin-bottom:0}
           <label style="display:flex;gap:4px;align-items:center"><input id="sysitalic" type="checkbox" checked style="width:auto"> In nghiêng</label>
         </div></div>
       <div class="opt"><label for="timebg">Nền cho thời gian</label><label style="display:flex;gap:6px;align-items:center"><input id="timebg" type="checkbox" checked style="width:auto"> Hiện nền mờ</label></div>
-      <div class="opt"><label for="thumbs">Tùy chỉnh link</label>
-     <div style="display:flex;gap:12px;align-items:center">
-        <label style="display:flex;gap:4px;align-items:center"><input id="thumbs" type="checkbox" checked style="width:auto"> Thumbnail</label><label style="display:flex;gap:4px;align-items:center"><input id="lshare" type="checkbox" checked style="width:auto"> Icon</label></div></div>
+      <div class="opt"><label for="thumbs">Thumbnail link</label>
+        <label style="display:flex;gap:6px;align-items:center"><input id="thumbs" type="checkbox" checked style="width:auto"> Hiện thumbnail nếu có</label><label style="display:flex;gap:6px;align-items:center"><input id="lshare" type="checkbox" checked style="width:auto"> Hiện icon share</label></div>
   </section>
 
   <section>
@@ -189,8 +193,8 @@ main>section:last-child>.panel:last-child{margin-bottom:0}
 <footer class="foot">
   <details class="donate">
     <summary><b>Donate</b></summary>
-    <p>Mình hiện đang làm freelancer, thu nhập không ổn định. Nếu bạn thấy hữu ích và có điều kiện ủng hộ mình, thì dưới đây là thông tin tài khoản để donate. Mình xin cảm ơn nhiều. 😆</p>
-    <p style="text-align:center"><img src="https://i.postimg.cc/T3GjH1xp/myqr.jpg" alt="QR donate" style="display:block;width:250px;max-width:100%;height:auto;margin:0 auto"></p>
+    <p>Mình hiện đang làm freelancer, thu nhập hơi bấp bênh. Nếu bạn thấy hữu ích và có điều kiện ủng hộ mình, thì dưới đây là thông tin tài khoản để donate. Mình xin cảm ơn nhiều. 😆</p>
+    <p style="text-align:center"><img data-src="https://i.postimg.cc/T3GjH1xp/myqr.jpg" alt="QR donate" style="display:block;width:250px;max-width:100%;height:auto;margin:0 auto"></p>
   </details>
 </footer>
 
@@ -819,5 +823,6 @@ $('#ipop').addEventListener('click', e => {
 renderIconPop();
 sync();
 </script>
+<script>document.querySelectorAll('img[data-src]').forEach(i => { i.src = i.dataset.src; });</script>
 </body>
 </html>
