@@ -160,8 +160,9 @@ main>section:last-child>.panel:last-child{margin-bottom:0}
           <label style="display:flex;gap:4px;align-items:center"><input id="sysitalic" type="checkbox" checked style="width:auto"> In nghiêng</label>
         </div></div>
       <div class="opt"><label for="timebg">Nền cho thời gian</label><label style="display:flex;gap:6px;align-items:center"><input id="timebg" type="checkbox" checked style="width:auto"> Hiện nền mờ</label></div>
-      <div class="opt"><label for="thumbs">Thumbnail link</label>
-        <label style="display:flex;gap:6px;align-items:center"><input id="thumbs" type="checkbox" checked style="width:auto"> Hiện thumbnail nếu có</label></div>
+      <div class="opt"><label for="thumbs">Tùy chỉnh link</label>
+     <div style="display:flex;gap:12px;align-items:center">
+        <label style="display:flex;gap:4px;align-items:center"><input id="thumbs" type="checkbox" checked style="width:auto"> Thumbnail</label><label style="display:flex;gap:4px;align-items:center"><input id="lshare" type="checkbox" checked style="width:auto"> Icon</label></div></div>
   </section>
 
   <section>
@@ -188,7 +189,7 @@ main>section:last-child>.panel:last-child{margin-bottom:0}
 <footer class="foot">
   <details class="donate">
     <summary><b>Donate</b></summary>
-    <p>Mình hiện đang làm freelancer, thu nhập không ổn định. Nếu bạn thấy hữu ích và có điều kiện ủng hộ mình, thì dưới đây là thông tin tài khoản để donate. Mình xin cảm ơn nhiều. </p>
+    <p>Mình hiện đang làm freelancer, thu nhập không ổn định. Nếu bạn thấy hữu ích và có điều kiện ủng hộ mình, thì dưới đây là thông tin tài khoản để donate. Mình xin cảm ơn nhiều. 😆</p>
     <p style="text-align:center"><img src="https://i.postimg.cc/T3GjH1xp/myqr.jpg" alt="QR donate" style="display:block;width:250px;max-width:100%;height:auto;margin:0 auto"></p>
   </details>
 </footer>
@@ -322,7 +323,7 @@ let fadeRules = [];
 let pollRules = [];
 let imgRules = [];
 const DEF_W = 250;
-const opt = { font: '', fontCustom: '', bg: '', havatar: '', thumbs: true, titleColor: '#5B4BDB', iconColor: '#5B4BDB', hTouched: false, outSize: 11, nameSize: 12, sysBold: false, sysItalic: true, bgColor: '#FFFFFF', bgOp: 100, imgOp: 100, halign: 'left', bstyle: 'messenger', avShape: 'round', timeBg: true, iconSize: 16, avSize: 30, havSize: 40, bgScale: 'fill', titleSize: 16, icons: ['https://aaanonieee.github.io/ao3-messages-generator/icons/phone.svg', 'https://aaanonieee.github.io/ao3-messages-generator/icons/video.svg', 'https://aaanonieee.github.io/ao3-messages-generator/icons/info.svg'] };
+const opt = { font: '', fontCustom: '', bg: '', havatar: '', thumbs: true, lshare: true, titleColor: '#5B4BDB', iconColor: '#5B4BDB', hTouched: false, outSize: 11, nameSize: 12, sysBold: false, sysItalic: true, bgColor: '#FFFFFF', bgOp: 100, imgOp: 100, halign: 'left', bstyle: 'messenger', avShape: 'round', timeBg: true, iconSize: 16, avSize: 30, havSize: 40, bgScale: 'fill', titleSize: 16, icons: ['https://aaanonieee.github.io/ao3-messages-generator/icons/phone.svg', 'https://aaanonieee.github.io/ao3-messages-generator/icons/video.svg', 'https://aaanonieee.github.io/ao3-messages-generator/icons/info.svg'] };
 
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -496,13 +497,13 @@ function css() {
 .cg-lw{display:flex;align-items:center;width:100%;max-width:${DW + 46}px;min-width:0}
 .cg-row.cg-l .cg-lw{margin-right:auto}
 .cg-row.cg-r .cg-lw{margin-left:auto}
-.cg-share{flex:0 0 34px;width:34px;height:34px;border-radius:50%;background:#8E8E93;display:flex;align-items:center;justify-content:center;margin:0 6px}
+.cg-share{flex:0 0 34px;width:34px;height:34px;border-radius:50%;background:#cdcdcd;display:flex;align-items:center;justify-content:center;margin:0 6px}
 .cg-share img{display:block;width:16px;height:16px;filter:${CF}}
 .cg-link{display:block;position:relative;flex:1 1 auto;min-width:0;background:#F2F2F7;color:#1C1C1E;border-radius:16px;margin:4px 0}
 .cg-link a,.cg-link a:link,.cg-link a:visited,.cg-link a:hover{color:#1C1C1E;text-decoration:none;border:0;box-shadow:none;background:none}
 .cg-lta{display:block;position:relative;width:100%;height:0;padding:0 0 56.25%;margin:0;overflow:hidden;background-color:#D9D9DE;border-radius:16px 16px 0 0}
-.cg-lwrap{position:absolute;top:0;right:0;bottom:0;left:0;display:flex;align-items:center;justify-content:center}
-.cg-lthumb{display:block;width:100%;height:auto;margin:0;padding:0;border:0}
+.cg-lwrap{position:absolute;top:0;right:0;bottom:0;left:0;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.cg-lthumb{display:block;flex:0 0 auto;width:auto;height:auto;min-width:100%;min-height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0}
 .cg-ltext{display:block;padding:8px 12px}
 .cg-ltitle{display:block;font-weight:600;font-size:14px}
 .cg-ltitle::after{content:"";position:absolute;top:0;left:0;right:0;bottom:0}
@@ -610,7 +611,7 @@ function html() {
     }
     else if (b.k === 'link') {
       const thumb = opt.thumbs && b.thumb ? `<a class="cg-lta" href="${esc(b.url)}" target="_blank" rel="noopener"><span class="cg-lwrap"><img class="cg-lthumb" src="${esc(b.thumb)}" alt=""></span></a>` : '';
-      const share = `<a class="cg-share" href="${esc(b.url)}" target="_blank" rel="noopener"><img src="https://aaanonieee.github.io/ao3-messages-generator/icons/share.svg" alt=""></a>`;
+      const share = !opt.lshare ? '' : `<a class="cg-share" href="${esc(b.url)}" target="_blank" rel="noopener"><img src="https://aaanonieee.github.io/ao3-messages-generator/icons/share.svg" alt=""></a>`;
       const card = `<div class="cg-link">${thumb}<div class="cg-ltext"><a class="cg-ltitle" href="${esc(b.url)}" target="_blank" rel="noopener">${esc(b.title)}</a><span class="cg-lhost">${esc(host(b.url))}</span></div>${rx(b.reacts)}</div>`;
       out += `<div class="cg-row cg-${lastSide}"><div class="cg-lw">${lastSide === 'l' ? card + share : share + card}</div></div>\n`;
       prev = null;
@@ -739,6 +740,7 @@ $('#namesize').addEventListener('input', e => { opt.nameSize = Math.min(24, Math
 $('#sysbold').addEventListener('change', e => { opt.sysBold = e.target.checked; render(); });
 $('#sysitalic').addEventListener('change', e => { opt.sysItalic = e.target.checked; render(); });
 $('#thumbs').addEventListener('change', e => { opt.thumbs = e.target.checked; render(); });
+$('#lshare').addEventListener('change', e => { opt.lshare = e.target.checked; render(); });
 
 $('#src').addEventListener('input', sync);
 $('#sample').onclick = () => { $('#src').value = SAMPLE; sync(); };
