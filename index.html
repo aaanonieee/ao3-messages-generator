@@ -111,7 +111,7 @@ main>section:last-child>.panel:last-child{margin-bottom:0}
           <div class="ref-item"><code>[reaction]: ❤️</code><span>Gắn emoji vào tin nhắn hoặc ảnh gần nhất phía trên</span></div>
           <div class="ref-item"><code>[link]: url | tiêu đề | thumbnail</code><span>Thẻ link. Phần thumbnail không bắt buộc</span></div>
           <div class="ref-item"><code>[poll]: câu hỏi
-[option]: lựa chọn | số phiếu</code><span>bình chọn. Mỗi lựa chọn một dòng [option], số phiếu không bắt buộc</span></div>
+[option]: lựa chọn | số phiếu</code><span>Mỗi lựa chọn một dòng [option], số phiếu không bắt buộc</span></div>
           <div class="ref-item"><code>[time]: Hôm nay 21:40</code><span>Mốc thời gian ở giữa</span></div>
           <div class="ref-item"><code>[sent]: 21:41</code><span>Hiện "Đã gửi, 21:41"</span></div>
           <div class="ref-item"><code>[delivered]: 21:42</code><span>Hiện "Đã nhận, 21:42"</span></div>
@@ -190,6 +190,7 @@ main>section:last-child>.panel:last-child{margin-bottom:0}
     <summary><b>Donate</b></summary>
     <p>Mình hiện đang làm freelancer, thu nhập hơi bấp bênh. Nếu bạn thấy hữu ích và có điều kiện ủng hộ mình, thì dưới đây là thông tin tài khoản để donate. Mình xin cảm ơn nhiều. 😆</p>
     <p>STK: 0903956995 - PHAM THUY THAI HAN - MBBANK</p>
+    <p style="text-align:center"><img src="https://i.postimg.cc/T3GjH1xp/myqr.jpg" alt="QR donate" style="display:block;width:250px;max-width:100%;height:auto;margin:0 auto"></p>
   </details>
 </footer>
 
@@ -321,7 +322,7 @@ let parsed = { blocks: [], names: [], title: '', avatar: '', sysUsed: false };
 let fadeRules = [];
 let pollRules = [];
 let imgRules = [];
-const DEF_W = 267;
+const DEF_W = 250;
 const opt = { font: '', fontCustom: '', bg: '', havatar: '', thumbs: true, titleColor: '#5B4BDB', iconColor: '#5B4BDB', hTouched: false, outSize: 11, nameSize: 12, sysBold: false, sysItalic: true, bgColor: '#FFFFFF', bgOp: 100, imgOp: 100, halign: 'left', bstyle: 'messenger', avShape: 'round', timeBg: true, iconSize: 16, avSize: 30, havSize: 40, bgScale: 'fill', titleSize: 16, icons: ['https://aaanonieee.github.io/ao3-messages-generator/icons/phone.svg', 'https://aaanonieee.github.io/ao3-messages-generator/icons/video.svg', 'https://aaanonieee.github.io/ao3-messages-generator/icons/info.svg'] };
 
 const $ = s => document.querySelector(s);
@@ -483,7 +484,7 @@ function css() {
 .cg-qg.cg-r .cg-qb{border-bottom-right-radius:${BT}px}
 .cg-qg.cg-l .cg-qb{border-bottom-left-radius:${BT}px}
 .cg-qg .cg-edit{margin:4px 4px 0}
-.cg-call{width:167px;max-width:100%;background:#F2F2F7;border-radius:18px;padding:12px;margin:4px 0}
+.cg-call{width:200px;max-width:100%;background:#F2F2F7;border-radius:18px;padding:12px;margin:4px 0}
 .cg-crow{display:flex;align-items:center;margin-bottom:10px}
 .cg-cic{width:40px;height:40px;border-radius:50%;background:#8E8E93;display:flex;align-items:center;justify-content:center;flex:0 0 40px;margin-right:10px;color:#FFFFFF;font-size:18px}
 .cg-csub{font-size:${os};font-weight:300;color:#8E8E93}
@@ -496,8 +497,8 @@ function css() {
 .cg-lw{display:flex;align-items:center;width:100%;max-width:${DW + 46}px;min-width:0}
 .cg-row.cg-l .cg-lw{margin-right:auto}
 .cg-row.cg-r .cg-lw{margin-left:auto}
-.cg-share{flex:0 0 34px;width:34px;height:34px;border-radius:50%;background:#E5E5EA;display:flex;align-items:center;justify-content:center;margin:0 6px}
-.cg-share img{display:block;width:16px;height:16px;filter:brightness(0)}
+.cg-share{flex:0 0 34px;width:34px;height:34px;border-radius:50%;background:#8E8E93;display:flex;align-items:center;justify-content:center;margin:0 6px}
+.cg-share img{display:block;width:16px;height:16px;filter:${CF}}
 .cg-link{display:block;position:relative;flex:1 1 auto;min-width:0;background:#F2F2F7;color:#1C1C1E;border-radius:16px;margin:4px 0}
 .cg-link a,.cg-link a:link,.cg-link a:visited,.cg-link a:hover{color:#1C1C1E;text-decoration:none;border:0;box-shadow:none;background:none}
 .cg-lta{display:block;position:relative;width:100%;padding-top:56.25%;overflow:hidden;background:#D9D9DE;border-radius:16px 16px 0 0}
