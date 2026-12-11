@@ -112,31 +112,32 @@ main>section:last-child>.panel:last-child{margin-bottom:0}
       <details class="ref">
         <summary>Cú pháp</summary>
         <div style="margin-top:10px">
-          <div class="ref-item"><code>[title]: tên</code><span>Tên đoạn chat hoặc tên nhóm</span></div>
-                    <div class="ref-item"><code>[name]: lời thoại | 10:23</code><span>Tạo một bong bóng. Dòng tiếp theo không có thẻ sẽ nối vào bong bóng đó. Tên chỉ hiện ở lần nói đầu tiên của chuỗi. Thêm | giờ ở cuối để hiện giờ bên cạnh bóng</span></div>
-          <div class="ref-item"><code>[limg]: link hình | 50px</code><span>Ảnh bên trái. Phần | 50px (độ rộng) không bắt buộc, bỏ trống thì dùng độ rộng mặc định (250px)</span></div>
-          <div class="ref-item"><code>[rimg]: link hình | 50px</code><span>Ảnh bên phải, cú pháp chỉnh độ rộng như limg. Ảnh cùng phía liên tiếp được gộp lại, tối đa 4 ảnh mỗi cụm (cụm dùng độ rộng của ảnh đầu tiên có ghi size)</span></div>
-          <div class="ref-item"><code>[reaction]: ❤️</code><span>Gắn emoji vào tin nhắn hoặc ảnh gần nhất phía trên</span></div>
-          <div class="ref-item"><code>[link]: url | tiêu đề | thumbnail</code><span>Thẻ link. Phần thumbnail không bắt buộc</span></div>
-          <div class="ref-item"><code>[poll]: câu hỏi
-[option]: lựa chọn | số phiếu</code><span>Mỗi lựa chọn một dòng [option], số phiếu không bắt buộc</span></div>
-          <div class="ref-item"><code>[time]: Hôm nay 21:40</code><span>Mốc thời gian ở giữa</span></div>
-          <div class="ref-item"><code>[sent]: 21:41</code><span>Hiện "Đã gửi, 21:41"</span></div>
-          <div class="ref-item"><code>[delivered]: 21:42</code><span>Hiện "Đã nhận, 21:42"</span></div>
-          <div class="ref-item"><code>[call]: missed | 21:42</code><span>Thẻ cuộc gọi thoại. Dùng <b>missed</b> (nhỡ) hoặc <b>ended</b> (đã kết thúc, ghi thêm thời lượng như 03:21)</span></div>
-          <div class="ref-item"><code>[vcall]: ended | 03:21</code><span>Thẻ cuộc gọi video, dùng cú pháp như thẻ call</span></div>
-          <div class="ref-item"><code>[edited]: name | lịch sử</code><span>Hiện "name đã chỉnh sửa" phía trên bóng thoại kế tiếp. Bấm vào để xem lịch sử. Nếu đặt ngay sau [quote] thì hiện bên dưới bóng trả lời</span></div>
-          <div class="ref-item"><code>[quote]: name | nội dung trả lời</code><span>Hiện "name đã trả lời"</span></div>
-          <div class="ref-item"><code>[typing]: name</code><span>Hiện "name đang soạn tin trả lời..." ở giữa</span></div>
-          <div class="ref-item"><code>[seen]: name</code><span>Hiện "Tin nhắn đã được xem bởi name." ở giữa</span></div>
-          <div class="ref-item"><code>[out]: name</code><span>Hiện "name đã rời khỏi cuộc trò chuyện."</span></div>
-          <div class="ref-item"><code>[ban]: name</code><span>Hiện "name đã bị cấm khỏi cuộc trò chuyện."</span></div>
-          <div class="ref-item"><code>[mute]: name</code><span>Hiện "name đã bị tắt tiếng khỏi cuộc trò chuyện."</span></div>
+          <div class="ref-item"><code>title: tên</code><span>Tên đoạn chat hoặc tên nhóm</span></div>
+                    <div class="ref-item"><code>name: lời thoại | 10:23</code><span>Tạo một bong bóng. Dòng tiếp theo không có thẻ sẽ nối vào bong bóng đó. Tên chỉ hiện ở lần nói đầu tiên của chuỗi. Thêm | giờ ở cuối để hiện giờ bên cạnh bóng</span></div>
+          <div class="ref-item"><code>limg: link hình | 50px</code><span>Ảnh bên trái. Phần | 50px (độ rộng) không bắt buộc, bỏ trống thì dùng độ rộng mặc định (400px)</span></div>
+          <div class="ref-item"><code>rimg: link hình | 50px</code><span>Ảnh bên phải, cú pháp chỉnh độ rộng như limg. Ảnh cùng phía liên tiếp được gộp lại, tối đa 4 ảnh mỗi cụm (cụm dùng độ rộng của ảnh đầu tiên có ghi size)</span></div>
+          <div class="ref-item"><code>reaction: ❤️</code><span>Gắn emoji vào tin nhắn hoặc ảnh gần nhất phía trên</span></div>
+          <div class="ref-item"><code>link: url | tiêu đề | thumbnail</code><span>Thẻ link. Phần thumbnail không bắt buộc</span></div>
+          <div class="ref-item"><code>poll: câu hỏi
+option: lựa chọn | số phiếu</code><span>Mỗi lựa chọn một dòng option, số phiếu không bắt buộc</span></div>
+          <div class="ref-item"><code>time: Hôm nay 21:40</code><span>Mốc thời gian ở giữa</span></div>
+          <div class="ref-item"><code>sent: 21:41</code><span>Hiện "Đã gửi, 21:41"</span></div>
+          <div class="ref-item"><code>delivered: 21:42</code><span>Hiện "Đã nhận, 21:42"</span></div>
+          <div class="ref-item"><code>call: missed | 21:42</code><span>Thẻ cuộc gọi thoại. Dùng <b>missed</b> (nhỡ) hoặc <b>ended</b> (đã kết thúc, ghi thêm thời lượng như 03:21)</span></div>
+          <div class="ref-item"><code>vcall: ended | 03:21</code><span>Thẻ cuộc gọi video, dùng cú pháp như thẻ call</span></div>
+          <div class="ref-item"><code>edited: name | lịch sử</code><span>Hiện "name đã chỉnh sửa" phía trên bóng thoại kế tiếp. Bấm vào để xem lịch sử. Nếu đặt ngay sau quote thì hiện bên dưới bóng trả lời</span></div>
+          <div class="ref-item"><code>quote: name | nội dung trả lời</code><span>Hiện "name đã trả lời"</span></div>
+          <div class="ref-item"><code>typing: name</code><span>Hiện "name đang soạn tin trả lời..." ở giữa</span></div>
+          <div class="ref-item"><code>seen: name</code><span>Hiện "Tin nhắn đã được xem bởi name." ở giữa</span></div>
+          <div class="ref-item"><code>out: name</code><span>Hiện "name đã rời khỏi cuộc trò chuyện."</span></div>
+          <div class="ref-item"><code>ban: name</code><span>Hiện "name đã bị cấm khỏi cuộc trò chuyện."</span></div>
+          <div class="ref-item"><code>mute: name</code><span>Hiện "name đã bị tắt tiếng khỏi cuộc trò chuyện."</span></div>
           <div class="ref-item"><code>&lt;b&gt;đậm&lt;/b&gt;  &lt;i&gt;nghiêng&lt;/i&gt;  &lt;u&gt;gạch chân&lt;/u&gt;  &lt;s&gt;gạch ngang&lt;/s&gt;</code><span>Định dạng chữ cơ bản</span></div>
           <div class="ref-item"><code>&lt;big&gt;to&lt;/big&gt;  &lt;small&gt;nhỏ&lt;/small&gt;  &lt;span style="font-size:20px"&gt;cỡ chữ&lt;/span&gt;</code><span>Chỉnh cỡ chữ theo ý bạn</span></div>
           <div class="ref-item"><code>&lt;ol&gt;&lt;li&gt;bước một&lt;/li&gt;&lt;li&gt;bước hai&lt;/li&gt;&lt;/ol&gt;  &lt;br&gt;  &lt;p&gt;đoạn văn&lt;/p&gt;</code><span>Danh sách đánh số, xuống dòng và đoạn văn</span></div>
         </div>
         <p>Dòng không có thẻ và không nằm sau bong bóng sẽ thành đoạn văn kể chuyện. Nhớ đóng đủ các thẻ HTML.</p>
+        <p>Tên nhân vật viết trực tiếp, không cần ngoặc vuông, ví dụ neko: lời thoại. Các từ khóa như time, call, link không dùng làm tên nhân vật.</p>
       </details>
     </div>
 
@@ -204,25 +205,25 @@ main>section:last-child>.panel:last-child{margin-bottom:0}
 
 <div id="ipop" class="pop" hidden><div class="pbox"></div></div>
 <script>
-const SAMPLE = `[title]: Nhóm bạn cấp 3
-[time]: Tối thứ Sáu, 21:40
-[neko]: aloooooooo
-[st]: <b>nghe rồiiiiiiii</b>
-[st]: co chuyen j
-[reaction]: ❤️
-[rimg]: https://i.imgur.com/xxxxxxx.jpg
-[sent]: 21:41
-[call]: missed | 21:42
-[neko]: tớ có chuyện muốn nói
-[quote]: st | ừ nói đi
-[edited]: st | sao vậy
-[link]: https://drive.google.com/file/d/xxx | Dự án ma | https://i.imgur.com/xxxxxxx.jpg
-[poll]: Tối nay xem phim gì?
-[option]: Phim kinh dị | 3
-[option]: Phim hài | 1
-[delivered]: 21:43
-[seen]: neko
-[out]: st`;
+const SAMPLE = `title: Nhóm bạn cấp 3
+time: Tối thứ Sáu, 21:40
+neko: aloooooooo
+st: <b>nghe rồiiiiiiii</b>
+st: co chuyen j
+reaction: ❤️
+rimg: https://i.imgur.com/xxxxxxx.jpg
+sent: 21:41
+call: missed | 21:42
+neko: tớ có chuyện muốn nói
+quote: st | ừ nói đi
+edited: st | sao vậy
+link: https://drive.google.com/file/d/xxx | Dự án ma | https://i.imgur.com/xxxxxxx.jpg
+poll: Tối nay xem phim gì?
+option: Phim kinh dị | 3
+option: Phim hài | 1
+delivered: 21:43
+seen: neko
+out: st`;
 
 const PAL = ['#0A84FF','#E9E9EB','#34C759','#FF9F0A','#BF5AF2','#FF375F','#64D2FF','#FFD60A'];
 const FONTS = {
@@ -351,9 +352,9 @@ function parse(src) {
   for (const raw of src.split('\n')) {
     const line = raw.trim();
     if (!line) { last = null; continue; }
-    const m = line.match(/^\[([^\]]+)\]:\s*(.*)$/);
+    const m = line.match(/^(\[?)(\p{L}[^\[\]:|]{0,19}?)\]?\s*:(?!\/\/)\s*(.*)$/u);
     if (m) {
-      const tag = m[1].trim(), rest = m[2].trim(), key = tag.toLowerCase();
+      const tag = m[2].trim(), rest = m[3].trim(), key = tag.toLowerCase();
       const parts = rest.split('|').map(s => s.trim());
       last = null;
       if (SYS_TAGS.includes(key) && rest) sysUsed = true;
@@ -762,7 +763,7 @@ $('#sheetgo').onclick = () => {
     if (!A) return '';
     const tag = SHEET_TAGS.includes(A.toLowerCase()) ? A.toLowerCase() : A;
     const body = B2 + (C ? ' | ' + C : '');
-    return body ? `[${tag}]: ${body}` : `[${tag}]:`;
+    return body ? `${tag}: ${body}` : `${tag}:`;
   }).filter(Boolean).join('\n');
   const ta = $('#src');
   ta.value = ta.value.trim() ? ta.value.trimEnd() + '\n' + tags : tags;
